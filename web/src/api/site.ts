@@ -41,3 +41,22 @@ export async function fetchSiteIndex(): Promise<SiteInfo> {
   }
   throw new Error(data.message || data.msg || '获取站点信息失败')
 }
+
+export interface AppDownloadInfo {
+  iosDownloadUrl: string
+  androidDownloadUrl: string
+  version: string
+  iosMinVersion: string
+  androidMinVersion: string
+  downloadEnabled: boolean
+}
+
+export async function fetchAppDownload(): Promise<AppDownloadInfo> {
+  const { data } = await axios.get<{ code: number; data: AppDownloadInfo; message?: string; msg?: string }>(
+    '/site/app-download'
+  )
+  if (data.code === 0) {
+    return data.data
+  }
+  throw new Error(data.message || data.msg || '获取APP下载配置失败')
+}

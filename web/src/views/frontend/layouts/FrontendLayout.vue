@@ -22,13 +22,10 @@
       :class="{ 'shadow-clay-card py-3': isScrolled, 'py-5': !isScrolled }"
     >
       <div class="max-w-[1440px] mx-auto px-8 flex items-center justify-between">
-        <!-- Logo（读取站点配置） -->
+        <!-- Logo -->
         <div class="flex items-center gap-3 cursor-pointer group" @click="router.push('/')">
-          <img v-if="siteStore.getLogo()" :src="siteStore.getLogo()" alt="logo" class="w-10 h-10 rounded-full shadow-clay-btn group-hover:scale-105 transition-transform object-cover" />
-          <div v-else class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 shadow-clay-btn flex items-center justify-center text-white font-bold text-xl group-hover:scale-105 transition-transform">
-            {{ siteName.charAt(0) }}
-          </div>
-          <span class="font-heading font-extrabold text-2xl text-clay-foreground tracking-tight">{{ siteNameFirst }}<span class="text-clay-accent">{{ siteNameLast }}</span></span>
+          <img src="/assets/images/logo/favicon.png" alt="童声同音" class="w-10 h-10 rounded-full shadow-clay-btn group-hover:scale-105 transition-transform object-cover" />
+          <span class="font-heading font-extrabold text-2xl tracking-tight text-clay-foreground">童声<span class="text-clay-accent">同音</span></span>
         </div>
 
         <!-- Desktop Menu（仅 type=nav；nav_user_menu 在头像下拉） -->
@@ -91,6 +88,17 @@
 
         <!-- 右侧操作区 -->
         <div class="hidden md:flex items-center gap-4">
+          <!-- 在线对话 -->
+          <a
+            href="https://123.207.116.44/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white font-bold text-sm shadow-clay-btn hover:shadow-clay-btn-hover hover:-translate-y-1 active:scale-95 active:shadow-clay-pressed transition-all duration-300"
+          >
+            <ArtSvgIcon icon="ri:chat-3-line" class="text-base" />
+            在线对话
+          </a>
+
           <!-- 语言切换 -->
           <div class="flex items-center gap-2 px-3 py-2 rounded-full bg-white/50 cursor-pointer hover:bg-white transition-all" @click="toggleLang">
             <ArtSvgIcon icon="ri:translate-2" class="text-base text-clay-muted" />
@@ -226,6 +234,16 @@
               登录 / 进入工作台
             </RouterLink>
           </div>
+          <a
+            href="https://123.207.116.44/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white font-bold text-base shadow-clay-btn"
+            @click="mobileMenuOpen = false"
+          >
+            <ArtSvgIcon icon="ri:chat-3-line" class="text-lg" />
+            在线对话
+          </a>
         </div>
       </Transition>
     </nav>
@@ -247,42 +265,53 @@
         <div class="grid md:grid-cols-4 gap-12 mb-12">
           <div class="col-span-1 md:col-span-2">
             <div class="flex items-center gap-3 mb-6">
-              <img v-if="siteStore.getLogo()" :src="siteStore.getLogo()" alt="logo" class="w-10 h-10 rounded-full shadow-clay-btn object-cover" />
-              <div v-else class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 shadow-clay-btn flex items-center justify-center text-white font-bold text-xl">{{ siteName.charAt(0) }}</div>
-              <span class="font-heading font-extrabold text-2xl text-clay-foreground tracking-tight">{{ siteNameFirst }}<span class="text-clay-accent">{{ siteNameLast }}</span></span>
+              <img src="/assets/images/logo/favicon.png" alt="童声同音" class="w-10 h-10 rounded-full shadow-clay-btn object-cover" />
+              <span class="font-heading font-extrabold text-2xl text-clay-foreground tracking-tight">童声<span class="text-clay-accent">同音</span></span>
             </div>
             <p class="text-clay-muted max-w-sm leading-relaxed">
-              {{ siteStore.getSiteSubtitle() || '科学评估幼儿语音发展，助力每颗童心自信发声' }}
+              科技赋能教育，声音连接未来
             </p>
           </div>
           <div>
             <h4 class="font-heading font-bold text-clay-foreground mb-6">平台</h4>
             <ul class="space-y-3">
-              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">帮助中心</RouterLink></li>
-              <li><RouterLink to="/" class="text-clay-muted hover:text-clay-accent transition-colors">教育门户</RouterLink></li>
+              <li><RouterLink to="/app" class="text-clay-muted hover:text-clay-accent transition-colors">APP下载</RouterLink></li>
+              <li><RouterLink to="/pen" class="text-clay-muted hover:text-clay-accent transition-colors">智能点读笔</RouterLink></li>
+              <li><RouterLink to="/nfc" class="text-clay-muted hover:text-clay-accent transition-colors">NFC教材</RouterLink></li>
             </ul>
           </div>
           <div>
-            <h4 class="font-heading font-bold text-clay-foreground mb-6">资源</h4>
+            <h4 class="font-heading font-bold text-clay-foreground mb-6">关于</h4>
             <ul class="space-y-3">
-              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">教学手册</RouterLink></li>
-              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">教师培训</RouterLink></li>
+              <li><RouterLink to="/team" class="text-clay-muted hover:text-clay-accent transition-colors">团队介绍</RouterLink></li>
+              <li><RouterLink to="/join" class="text-clay-muted hover:text-clay-accent transition-colors">加入我们</RouterLink></li>
             </ul>
           </div>
         </div>
         <div class="border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p class="text-sm text-clay-muted font-medium">&copy; {{ new Date().getFullYear() }} {{ siteName }}. All rights reserved.</p>
+          <p class="text-sm text-clay-muted font-medium">&copy; {{ new Date().getFullYear() }} 童声同音. All rights reserved.</p>
           <div class="flex gap-4">
-            <RouterLink to="/docs" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
-              <ArtSvgIcon icon="ri:book-open-line" class="text-[22px]" />
+            <RouterLink to="/app" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
+              <ArtSvgIcon icon="ri:download-2-line" class="text-[22px]" />
             </RouterLink>
-            <RouterLink to="/" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
-              <ArtSvgIcon icon="ri:graduation-cap-line" class="text-[22px]" />
+            <RouterLink to="/join" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
+              <ArtSvgIcon icon="ri:hand-heart-line" class="text-[22px]" />
             </RouterLink>
           </div>
         </div>
       </div>
     </footer>
+
+    <!-- 回到顶部按钮 -->
+    <Transition name="fade">
+      <button
+        v-if="backToTopVisible"
+        class="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-clay-btn hover:shadow-clay-btn-hover hover:-translate-y-1 transition-all duration-300 flex items-center justify-center"
+        @click="scrollToTop"
+      >
+        <ArtSvgIcon icon="ri:arrow-up-line" class="text-xl" />
+      </button>
+    </Transition>
   </div>
 </template>
 
@@ -293,6 +322,7 @@ import { useMemberStore } from '@/store/modules/member'
 import { useMemberMenuStore } from '@/store/modules/memberMenu'
 import { useSiteStore } from '@/store/modules/site'
 import { useSettingStore } from '@/store/modules/setting'
+import { useBackToTop } from '@/hooks/useBackToTop'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -306,6 +336,7 @@ const memberStore = useMemberStore()
 const memberMenuStore = useMemberMenuStore()
 const siteStore = useSiteStore()
 const settingStore = useSettingStore()
+const { visible: backToTopVisible, scrollToTop } = useBackToTop(500)
 
 const siteName = computed(() => siteStore.getSiteName())
 // 站点名称拆分：前半深色 + 后半蓝色（保持渐变品牌效果）
@@ -577,6 +608,29 @@ const handleUserCommand = async (command: string) => {
 
 .animate-float { animation: float 8s ease-in-out infinite; }
 .animate-float-delayed { animation: float 8s ease-in-out 4s infinite; }
+
+/* ===== 滚动入场动画 ===== */
+:global(.animate-on-scroll) {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+:global(.animate-on-scroll.animate-in) {
+  opacity: 1;
+  transform: translateY(0);
+}
+:global(.animate-on-scroll.slide-left) {
+  transform: translateX(-30px);
+}
+:global(.animate-on-scroll.slide-left.animate-in) {
+  transform: translateX(0);
+}
+:global(.animate-on-scroll.slide-right) {
+  transform: translateX(30px);
+}
+:global(.animate-on-scroll.slide-right.animate-in) {
+  transform: translateX(0);
+}
 
 /* ===== 字体 ===== */
 .font-heading { font-family: 'Nunito', 'PingFang SC', sans-serif; }

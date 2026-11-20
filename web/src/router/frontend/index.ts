@@ -32,6 +32,41 @@ export const frontendRoutes: AppRouteRecordRaw[] = [
         component: () => import('@/views/frontend/index/index.vue'),
         meta: { title: '首页' }
       },
+      // APP下载
+      {
+        path: 'app',
+        name: 'FrontendApp',
+        component: () => import('@/views/frontend/app/index.vue'),
+        meta: { title: 'APP下载' }
+      },
+      // 智能点读笔
+      {
+        path: 'pen',
+        name: 'FrontendPen',
+        component: () => import('@/views/frontend/pen/index.vue'),
+        meta: { title: '智能点读笔' }
+      },
+      // NFC智能教材
+      {
+        path: 'nfc',
+        name: 'FrontendNfc',
+        component: () => import('@/views/frontend/nfc/index.vue'),
+        meta: { title: 'NFC智能教材' }
+      },
+      // 团队介绍
+      {
+        path: 'team',
+        name: 'FrontendTeam',
+        component: () => import('@/views/frontend/team/index.vue'),
+        meta: { title: '团队介绍' }
+      },
+      // 加入我们
+      {
+        path: 'join',
+        name: 'FrontendJoin',
+        component: () => import('@/views/frontend/join/index.vue'),
+        meta: { title: '加入我们' }
+      },
       {
         path: 'docs',
         name: 'FrontendDocs',

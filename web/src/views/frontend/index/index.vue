@@ -1,161 +1,145 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
-  <div class="home-page">
+  <div class="tsty-home">
     <!-- Hero Section -->
-    <header class="relative pt-12 pb-12 px-6 lg:pt-16 lg:pb-20 overflow-hidden">
-      <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-        <!-- 文案 -->
-        <div class="relative z-10 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 backdrop-blur-sm border border-white/50 shadow-sm mb-6 animate-float">
-            <span class="w-2 h-2 rounded-full bg-clay-success"></span>
-            <span class="text-sm font-bold text-clay-muted uppercase tracking-wider">v1.0 正式发布</span>
-          </div>
-          <h1 class="font-heading font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.1] mb-6 text-clay-foreground">
-            开箱即用的<br><span class="clay-text-gradient">开源中后台</span>框架
-          </h1>
-          <p class="text-lg sm:text-xl text-clay-muted mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-            基于 Vue3 + GoFrame 构建的通用开源中后台管理框架。内置权限管理、代码生成、系统监控等核心模块，开箱即用，快速启动你的业务开发。
-          </p>
-          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6">
-            <a
-              :href="'/#' + ADMIN_BASE_PATH"
-              class="w-full sm:w-auto px-10 py-4 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white text-lg font-bold shadow-clay-btn hover:shadow-clay-btn-hover hover:-translate-y-1 active:scale-95 active:shadow-clay-pressed transition-all duration-300 flex items-center justify-center gap-2"
-            >
-              <span>进入后台</span>
-              <ArtSvgIcon icon="ri:arrow-right-line" class="text-lg" />
-            </a>
-          </div>
+    <section class="relative pt-16 pb-20 px-6 overflow-hidden">
+      <div class="absolute inset-0 -z-10">
+        <img src="/assets/images/banners/home.jpg" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/50 backdrop-blur-sm"></div>
+      </div>
+      <div class="max-w-7xl mx-auto text-center text-white relative z-10">
+        <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 mb-8 animate-float">
+          <span class="text-sm font-bold tracking-wider">公益 · 科技 · 温暖</span>
         </div>
-
-        <!-- 右侧模拟界面 -->
-        <div class="relative z-10 mt-12 lg:mt-0 perspective-1000">
-          <div class="relative w-full aspect-[4/3] rounded-[48px] bg-white/40 backdrop-blur-xl shadow-clay-deep border border-[#d1d9e6]/40 p-6 animate-float-delayed transform rotate-y-12 hover:rotate-y-0 transition-transform duration-700 ease-out">
-            <!-- 模拟 Header -->
-            <div class="flex items-center justify-between mb-6">
-              <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-white shadow-clay-pressed flex items-center justify-center">
-                  <div class="w-6 h-6 rounded-full bg-clay-accent"></div>
-                </div>
-                <div class="h-4 w-32 bg-gray-200 rounded-full shadow-inner"></div>
-              </div>
-              <div class="flex gap-3">
-                <div class="w-10 h-10 rounded-full bg-white shadow-clay-btn"></div>
-                <div class="w-10 h-10 rounded-full bg-white shadow-clay-btn"></div>
-              </div>
-            </div>
-            <!-- 模拟 Content -->
-            <div class="grid grid-cols-3 gap-6 h-[calc(100%-80px)]">
-              <div class="hidden sm:block col-span-1 bg-white/50 rounded-[32px] shadow-clay-pressed p-4">
-                <div class="space-y-4 mt-4">
-                  <div v-for="i in 5" :key="i" class="h-8 w-full rounded-xl" :class="i === 2 ? 'bg-clay-accent shadow-clay-btn' : 'bg-transparent'"></div>
-                </div>
-              </div>
-              <div class="col-span-3 sm:col-span-2 space-y-6">
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="h-32 rounded-[24px] bg-white shadow-clay-card p-4 flex flex-col justify-between">
-                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center">
-                      <ArtSvgIcon icon="ri:pie-chart-line" class="text-base" />
-                    </div>
-                    <div class="h-2 w-16 bg-gray-200 rounded-full"></div>
-                    <div class="h-6 w-12 bg-gray-300 rounded-full"></div>
-                  </div>
-                  <div class="h-32 rounded-[24px] bg-white shadow-clay-card p-4 flex flex-col justify-between">
-                    <div class="w-8 h-8 rounded-full bg-green-100 text-green-500 flex items-center justify-center">
-                      <ArtSvgIcon icon="ri:bar-chart-box-line" class="text-base" />
-                    </div>
-                    <div class="h-2 w-16 bg-gray-200 rounded-full"></div>
-                    <div class="h-6 w-12 bg-gray-300 rounded-full"></div>
-                  </div>
-                </div>
-                <div class="h-40 rounded-[24px] bg-white shadow-clay-card p-4">
-                  <div class="h-4 w-32 bg-gray-200 rounded-full mb-4"></div>
-                  <div class="space-y-3">
-                    <div class="h-2 w-full bg-gray-100 rounded-full"></div>
-                    <div class="h-2 w-5/6 bg-gray-100 rounded-full"></div>
-                    <div class="h-2 w-4/6 bg-gray-100 rounded-full"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- 装饰球 -->
-          <div class="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 shadow-clay-btn animate-breathe flex items-center justify-center text-white text-3xl font-bold">
-            Hi!
-          </div>
+        <h1 class="font-heading font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.1] mb-6">
+          童声同音
+        </h1>
+        <p class="text-2xl sm:text-3xl font-bold mb-4 text-white/90">
+          科技赋能教育，声音连接未来
+        </p>
+        <p class="text-lg text-white/80 max-w-3xl mx-auto mb-10 leading-relaxed">
+          响应国家"童语同音"计划与推普助力乡村振兴战略，为民族地区学前儿童搭建普通话学习的桥梁，让每一个声音都被听见，让每一份温暖都能传递。
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+          <RouterLink
+            to="/join"
+            class="px-10 py-4 rounded-full bg-gradient-to-br from-orange-400 to-red-500 text-white text-lg font-bold shadow-clay-btn hover:shadow-clay-btn-hover hover:-translate-y-1 active:scale-95 transition-all duration-300"
+          >
+            加入我们
+          </RouterLink>
+          <a
+            href="#about"
+            class="px-10 py-4 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-lg font-bold hover:bg-white/30 hover:-translate-y-1 transition-all duration-300"
+          >
+            了解更多
+          </a>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- Features Section -->
-    <section class="py-20 px-6 bg-[#f0f3f8]/50">
+    <!-- About Section -->
+    <section id="about" class="py-20 px-6">
       <div class="max-w-7xl mx-auto">
-        <div class="text-center mb-16">
+        <div v-scroll-anim class="text-center mb-16">
           <h2 class="font-heading font-extrabold text-4xl sm:text-5xl text-clay-foreground mb-4">
-            核心功能 <span class="text-clay-accent">一应俱全</span>
+            用科技点亮<span class="text-clay-accent">教育的希望</span>
           </h2>
-          <p class="text-xl text-clay-muted max-w-2xl mx-auto">从权限管理到代码生成，从系统监控到消息通知，常见中后台需求全部内置。</p>
+          <p class="text-xl text-clay-muted max-w-3xl mx-auto leading-relaxed">
+            童声同音是一个致力于推广普通话教育、助力乡村振兴的公益项目。我们用创新科技为民族地区学前儿童搭建普通话学习的桥梁，让每一个声音都被听见。
+          </p>
         </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <!-- Core Values -->
+        <div class="grid md:grid-cols-3 gap-8 mb-16">
           <div
-            v-for="(feature, index) in features"
-            :key="index"
-            class="group relative rounded-[32px] bg-white/70 p-8 shadow-clay-card backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-clay-card-hover overflow-hidden border border-[#d1d9e6]/40"
+            v-for="(value, i) in coreValues"
+            :key="value.title"
+            v-scroll-anim="{ slideDirection: i % 2 === 0 ? 'left' : 'right' }"
+            class="group rounded-[32px] bg-white/70 p-8 shadow-clay-card backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-clay-card-hover border border-[#d1d9e6]/40"
           >
-            <div class="absolute -bottom-8 -right-8 w-32 h-32 rounded-full opacity-20 blur-2xl transition-transform duration-500 group-hover:scale-150" :class="feature.bg"></div>
-            <div class="relative z-10">
-              <div class="w-16 h-16 rounded-2xl bg-white shadow-clay-btn flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <ArtSvgIcon :icon="feature.icon" class="text-[28px]" :class="feature.color" />
-              </div>
-              <h3 class="font-heading font-bold text-2xl text-clay-foreground mb-3">{{ feature.title }}</h3>
-              <p class="text-clay-muted leading-relaxed">{{ feature.desc }}</p>
+            <div class="w-16 h-16 rounded-2xl bg-white shadow-clay-btn flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110">
+              <img :src="value.icon" :alt="value.title" class="w-8 h-8" />
             </div>
+            <h3 class="font-heading font-bold text-2xl text-clay-foreground mb-3">{{ value.title }}</h3>
+            <p class="text-clay-muted leading-relaxed">{{ value.desc }}</p>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div v-scroll-anim class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div
+            v-for="stat in stats"
+            :key="stat.label"
+            ref="statRefs"
+            class="rounded-[24px] bg-white/70 p-6 text-center shadow-clay-card backdrop-blur-xl border border-[#d1d9e6]/40"
+          >
+            <div class="font-heading font-black text-4xl text-clay-accent mb-2">
+              {{ stat.display }}{{ stat.suffix }}
+            </div>
+            <div class="text-sm font-bold text-clay-muted">{{ stat.label }}</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CRUD Code Gen Section（对齐 homesite） -->
-    <section class="py-20 px-6 relative">
-      <div class="max-w-7xl mx-auto rounded-[60px] bg-white/30 backdrop-blur-xl shadow-clay-deep p-8 md:p-16 overflow-hidden relative">
-        <div class="grid lg:grid-cols-2 gap-12 items-center overflow-hidden">
-          <div class="order-2 lg:order-1 min-w-0 overflow-hidden">
-            <div class="relative rounded-[32px] bg-[#1e1e1e] p-6 shadow-none lg:shadow-2xl overflow-hidden transform rotate-1 transition-transform hover:rotate-0">
-              <div class="flex gap-2 mb-4">
-                <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <div class="w-3 h-3 rounded-full bg-green-500"></div>
-              </div>
-              <pre class="font-mono text-sm text-gray-300 overflow-x-auto"><span class="text-purple-400">export</span> <span class="text-blue-400">default</span> <span class="text-yellow-300">defineTable</span>({
-  <span class="text-blue-300">columns</span>: [
-    { <span class="text-green-300">prop</span>: <span class="text-orange-300">'id'</span>, <span class="text-green-300">label</span>: <span class="text-orange-300">'ID'</span>, <span class="text-green-300">width</span>: <span class="text-orange-300">80</span> },
-    { <span class="text-green-300">prop</span>: <span class="text-orange-300">'title'</span>, <span class="text-green-300">label</span>: <span class="text-orange-300">'标题'</span> },
-    { <span class="text-green-300">prop</span>: <span class="text-orange-300">'image'</span>, <span class="text-green-300">label</span>: <span class="text-orange-300">'图片'</span>, <span class="text-green-300">render</span>: <span class="text-yellow-300">Image</span> },
-    { <span class="text-green-300">prop</span>: <span class="text-orange-300">'status'</span>, <span class="text-green-300">label</span>: <span class="text-orange-300">'状态'</span>, <span class="text-green-300">type</span>: <span class="text-orange-300">'switch'</span> },
-  ],
-  <span class="text-gray-500">// 自动生成 CRUD API 和 界面</span>
-})</pre>
+    <!-- Products Section -->
+    <section class="py-20 px-6 bg-[#f0f3f8]/50">
+      <div class="max-w-7xl mx-auto">
+        <div v-scroll-anim class="text-center mb-16">
+          <h2 class="font-heading font-extrabold text-4xl sm:text-5xl text-clay-foreground mb-4">
+            科技让<span class="text-clay-accent">学习更温暖</span>
+          </h2>
+          <p class="text-xl text-clay-muted max-w-3xl mx-auto leading-relaxed">
+            我们用创新科技打造沉浸式学习体验，让普通话学习变得生动有趣，让每一个孩子都能自信发声。
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <RouterLink
+            v-for="(product, i) in products"
+            :key="product.title"
+            v-scroll-anim="{ slideDirection: i === 0 ? 'left' : i === 2 ? 'right' : 'up' }"
+            :to="product.link"
+            class="group rounded-[32px] bg-white/70 p-8 shadow-clay-card backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-clay-card-hover border border-[#d1d9e6]/40 overflow-hidden"
+          >
+            <div class="relative mb-6 overflow-hidden rounded-[24px]">
+              <img :src="product.image" :alt="product.title" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" />
             </div>
-          </div>
-          <div class="order-1 lg:order-2 min-w-0">
-            <div class="inline-block px-4 py-1 rounded-full bg-clay-accent/10 text-clay-accent font-bold mb-4">代码生成</div>
-            <h2 class="font-heading font-extrabold text-4xl md:text-5xl text-clay-foreground mb-6">可视化 CRUD 代码生成</h2>
-            <p class="text-lg text-clay-muted mb-8">在界面上配置数据表字段和表单类型，一键生成前后端完整的增删改查代码，包含控制器、模型、Vue 页面和 API 文件，无需手写重复代码。</p>
-            <ul class="space-y-4">
-              <li v-for="item in ['自动生成 Go 控制器与数据模型', '自动生成 Vue3 列表与表单页面', '支持关联查询、权限控制、导出等配置']" :key="item" class="flex items-center gap-3">
-                <div class="w-6 h-6 rounded-full bg-clay-success/20 text-clay-success flex items-center justify-center">
-                  <ArtSvgIcon icon="ri:check-line" class="text-sm" />
-                </div>
-                <span class="font-medium text-clay-foreground">{{ item }}</span>
-              </li>
-            </ul>
+            <h3 class="font-heading font-bold text-2xl text-clay-foreground mb-3">{{ product.title }}</h3>
+            <p class="text-clay-muted leading-relaxed mb-4">{{ product.desc }}</p>
+            <span class="inline-flex items-center gap-2 text-clay-accent font-bold text-sm">
+              了解更多
+              <ArtSvgIcon icon="ri:arrow-right-line" class="text-base" />
+            </span>
+          </RouterLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section v-scroll-anim class="py-20 px-6">
+      <div class="max-w-7xl mx-auto rounded-[60px] bg-gradient-to-br from-orange-400 to-red-500 p-8 md:p-16 text-center text-white shadow-clay-deep relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="relative z-10">
+          <h2 class="font-heading font-extrabold text-4xl sm:text-5xl mb-6">
+            每一份关注，都是一份温暖
+          </h2>
+          <p class="text-lg text-white/90 max-w-3xl mx-auto mb-10 leading-relaxed">
+            加入童声同音，用科技的力量为民族地区儿童点亮普通话学习的希望之光。无论是志愿者、合作伙伴还是捐赠支持，每一份力量都将化作孩子们自信发声的勇气。
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <RouterLink
+              to="/join"
+              class="px-10 py-4 rounded-full bg-white text-orange-500 text-lg font-bold shadow-clay-btn hover:shadow-clay-btn-hover hover:-translate-y-1 active:scale-95 transition-all duration-300"
+            >
+              加入我们
+            </RouterLink>
+            <RouterLink
+              to="/team"
+              class="px-10 py-4 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white text-lg font-bold hover:bg-white/30 hover:-translate-y-1 transition-all duration-300"
+            >
+              认识团队
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -164,75 +148,111 @@
 </template>
 
 <script setup lang="ts">
-import { ADMIN_BASE_PATH } from '@/router/routesAlias'
+import { vScrollAnim } from '@/hooks/useScrollAnimation'
 
 defineOptions({ name: 'FrontendHome' })
 
-const features = [
+const coreValues = [
   {
-    title: '权限管理',
-    desc: '基于 RBAC 的角色权限体系，菜单、按钮、接口三级精确控制，支持多角色叠加。',
-    icon: 'ri:shield-keyhole-line',
-    bg: 'bg-blue-400',
-    color: 'text-blue-500'
+    title: '教育公平',
+    icon: '/assets/icons/icon_fair.svg',
+    desc: '让每一个孩子，无论身处何方，都能享有优质的普通话教育资源，打破地域与资源的壁垒。'
   },
   {
-    title: '代码生成',
-    desc: '可视化配置表结构，一键生成前后端增删改查完整代码，告别重复劳动。',
-    icon: 'ri:tools-line',
-    bg: 'bg-cyan-400',
-    color: 'text-cyan-500'
+    title: '民族团结',
+    icon: '/assets/icons/icon_team.svg',
+    desc: '语言是沟通的桥梁，普通话学习促进各民族交流交融，增进理解与认同，共筑团结之心。'
   },
   {
-    title: 'Vue3 + GoFrame',
-    desc: '前端 Vue3 + TypeScript，后端 GoFrame v2，前后端分离，类型安全，开发体验极佳。',
-    icon: 'ri:terminal-box-line',
-    bg: 'bg-indigo-400',
-    color: 'text-indigo-500'
-  },
-  {
-    title: '系统监控',
-    desc: '实时查看服务器 CPU、内存、磁盘状态，接口性能分析，运行日志一目了然。',
-    icon: 'ri:dashboard-line',
-    bg: 'bg-emerald-400',
-    color: 'text-emerald-500'
-  },
-  {
-    title: '消息通知',
-    desc: '内置站内通知系统，支持系统公告、业务消息推送，WebSocket 实时送达。',
-    icon: 'ri:notification-3-line',
-    bg: 'bg-orange-400',
-    color: 'text-orange-500'
-  },
-  {
-    title: '开箱即用',
-    desc: '完整的登录鉴权、操作日志、定时任务、文件上传等基础模块，克隆即可启动。',
-    icon: 'ri:rocket-2-line',
-    bg: 'bg-purple-400',
-    color: 'text-purple-500'
+    title: '乡村振兴',
+    icon: '/assets/icons/icon_seeding.svg',
+    desc: '语言能力提升就业竞争力，赋能乡村人才发展，让更多年轻人拥有走出大山、回报家乡的能力。'
   }
 ]
+
+const stats = reactive([
+  { value: 2843, suffix: '+', label: '服务学龄前儿童', display: 0 },
+  { value: 3130, suffix: '+', label: '志愿总时长', display: 0 },
+  { value: 42, suffix: '+', label: '志愿活动', display: 0 },
+  { value: 17, suffix: '+', label: '媒体报道', display: 0 }
+])
+
+const products = [
+  {
+    title: '智能APP',
+    image: '/assets/images/products/app.png',
+    desc: '3D交互学习、智能语音识别、游戏化课程，让孩子在趣味互动中自然掌握普通话。',
+    link: '/app'
+  },
+  {
+    title: '智能点读笔',
+    image: '/assets/images/products/pen.png',
+    desc: 'NFC智能识别，触碰即读，让传统教材焕发新生，随时随地自主学习。',
+    link: '/pen'
+  },
+  {
+    title: 'NFC智能教材',
+    image: '/assets/images/products/textbook.png',
+    desc: '传统教材与NFC技术融合，触碰即可播放标准发音，互动学习更高效。',
+    link: '/nfc'
+  }
+]
+
+const statRefs = ref<HTMLElement[]>([])
+let observer: IntersectionObserver | null = null
+let rafIds: number[] = []
+
+function easeOutQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 4)
+}
+
+function animateCount(stat: typeof stats[0], index: number) {
+  const startTime = performance.now()
+  const duration = 2000
+  function step(now: number) {
+    const elapsed = now - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    stats[index].display = Math.floor(easeOutQuart(progress) * stat.value)
+    if (progress < 1) {
+      rafIds.push(requestAnimationFrame(step))
+    } else {
+      stats[index].display = stat.value
+    }
+  }
+  rafIds.push(requestAnimationFrame(step))
+}
+
+onMounted(() => {
+  observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const idx = statRefs.value.indexOf(entry.target as HTMLElement)
+        if (idx >= 0 && stats[idx].display === 0) {
+          animateCount(stats[idx], idx)
+        }
+      }
+    })
+  }, { threshold: 0.3 })
+
+  nextTick(() => {
+    statRefs.value.forEach((el) => {
+      if (el) observer?.observe(el)
+    })
+  })
+})
+
+onUnmounted(() => {
+  observer?.disconnect()
+  rafIds.forEach((id) => cancelAnimationFrame(id))
+})
 </script>
 
 <style lang="scss" scoped>
 .text-clay-foreground { color: #32325d; }
 .text-clay-muted { color: #8898aa; }
 .text-clay-accent { color: #5a8dee; }
-.text-clay-success { color: #71dd37; }
 .bg-clay-accent { background-color: #5a8dee; }
-.bg-clay-success { background-color: #71dd37; }
 .font-heading { font-family: 'Nunito', 'PingFang SC', sans-serif; }
-
-.perspective-1000 { perspective: 1000px; }
-.rotate-y-12 { transform: rotateY(12deg); }
-.hover\:rotate-y-0:hover { transform: rotateY(0deg); }
-
-.clay-text-gradient {
-  background: linear-gradient(135deg, #32325d 20%, #5a8dee 60%, #03c3ec 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
 
 .shadow-clay-deep {
   box-shadow: 30px 30px 60px #d1d9e6, -30px -30px 60px #ffffff,
@@ -254,13 +274,7 @@ const features = [
   box-shadow: 16px 16px 32px rgba(90, 141, 238, 0.4), -10px -10px 20px rgba(255, 255, 255, 0.5),
     inset 4px 4px 8px rgba(255, 255, 255, 0.4), inset -4px -4px 8px rgba(0, 0, 0, 0.05);
 }
-.shadow-clay-pressed {
-  box-shadow: inset 10px 10px 20px #e0e5ec, inset -10px -10px 20px #ffffff;
-}
 
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .animate-float { animation: float 8s ease-in-out infinite; }
-.animate-float-delayed { animation: float 8s ease-in-out 4s infinite; }
-.animate-breathe { animation: breathe 6s ease-in-out infinite; }
 </style>

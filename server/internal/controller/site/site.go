@@ -74,3 +74,50 @@ func (c *ControllerV1) Index(ctx context.Context, req *api.IndexReq) (res *api.I
 	}
 	return
 }
+
+// AppDownload 返回APP下载配置（基于 app_download 分组配置）
+func (c *ControllerV1) AppDownload(ctx context.Context, req *api.AppDownloadReq) (res *api.AppDownloadRes, err error) {
+	const group = "app_download"
+
+	cfgSvc := service.SysConfig()
+	if cfgSvc == nil {
+		return nil, gerror.New("SysConfig service not initialized")
+	}
+
+	items, err := cfgSvc.GetConfigByGroup(ctx, group)
+	if err != nil {
+		items = make(map[string]string)
+	}
+
+	iosUrl := items["app_ios_download_url"]
+	if iosUrl == "" {
+		iosUrl = "#"
+	}
+	androidUrl := items["app_android_download_url"]
+	if androidUrl == "" {
+		androidUrl = "#"
+	}
+	version := items["app_version"]
+	iosMinVer := items["app_ios_min_version"]
+	if iosMinVer == "" {
+		iosMinVer = "iOS 12+"
+	}
+	androidMinVer := items["app_android_min_version"]
+	if androidMinVer == "" {
+		androidMinVer = "Android 5+"
+	}
+	downloadEnabled := true
+	if v, ok := items["app_download_enabled"]; ok && v == "0" {
+		downloadEnabled = false
+	}
+
+	res = &api.AppDownloadRes{
+		IosDownloadUrl:     iosUrl,
+		AndroidDownloadUrl: androidUrl,
+		Version:            version,
+		IosMinVersion:      iosMinVer,
+		AndroidMinVersion:  androidMinVer,
+		DownloadEnabled:    downloadEnabled,
+	}
+	return
+}

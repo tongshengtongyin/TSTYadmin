@@ -32,3 +32,18 @@ type IndexRes struct {
 	OpenMemberCenter bool              `json:"openMemberCenter"` // 是否开启会员中心
 	DemoMode         bool              `json:"demoMode"`         // 是否演示模式
 }
+
+// AppDownloadReq APP下载配置（公开接口）
+type AppDownloadReq struct {
+	g.Meta `path:"/site/app-download" method:"get" tags:"Site" summary:"APP下载配置"`
+}
+
+// AppDownloadRes APP下载配置返回
+type AppDownloadRes struct {
+	IosDownloadUrl     string `json:"iosDownloadUrl"`     // iOS 下载链接
+	AndroidDownloadUrl string `json:"androidDownloadUrl"` // Android 下载链接
+	Version            string `json:"version"`            // APP 版本号
+	IosMinVersion      string `json:"iosMinVersion"`      // iOS 最低系统版本要求
+	AndroidMinVersion  string `json:"androidMinVersion"`  // Android 最低系统版本要求
+	DownloadEnabled    bool   `json:"downloadEnabled"`    // 下载功能是否启用
+}
