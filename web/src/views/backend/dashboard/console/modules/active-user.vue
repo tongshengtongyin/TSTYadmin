@@ -1,12 +1,3 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-105 p-4 box-border mb-5 max-sm:mb-4">
     <ArtBarChart
@@ -18,9 +9,9 @@
       :xAxisData="xAxisLabels"
     />
     <div class="ml-1">
-      <h3 class="mt-5 text-lg font-medium">用户概述</h3>
+      <h3 class="mt-5 text-lg font-medium">教师活跃概述</h3>
       <p class="mt-1 text-sm">比上周 <span class="text-success font-medium">+23%</span></p>
-      <p class="mt-1 text-sm">我们为您创建了多个选项，可将它们组合在一起并定制为像素完美的页面</p>
+      <p class="mt-1 text-sm">各学校教师授课活跃度持续提升，教学覆盖率稳步增长</p>
     </div>
     <div class="flex-b mt-2">
       <div class="flex-1" v-for="(item, index) in list" :key="index">
@@ -37,20 +28,14 @@
     num: string
   }
 
-  // 最近9个月
   const xAxisLabels = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月']
 
-  // 每月活跃用户数
   const chartData = [160, 100, 150, 80, 190, 100, 175, 120, 160]
 
-  /**
-   * 用户统计数据列表
-   * 包含总用户量、总访问量、日访问量和周同比等关键指标
-   */
   const list: UserStatItem[] = [
-    { name: '总用户量', num: '32k' },
-    { name: '总访问量', num: '128k' },
-    { name: '日访问量', num: '1.2k' },
+    { name: '总教师数', num: '856' },
+    { name: '总授课数', num: '12k' },
+    { name: '日活跃教师', num: '420' },
     { name: '周同比', num: '+5%' }
   ]
 </script>

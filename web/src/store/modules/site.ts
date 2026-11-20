@@ -27,8 +27,8 @@ export const useSiteStore = defineStore(
   () => {
     // 站点信息
     const siteInfo = ref<Partial<SiteInfo>>({
-      siteName: 'XYGo Admin',
-      siteSubtitle: '基于GoFrame和Vue3的后台管理系统',
+      siteName: '童声同音',
+      siteSubtitle: '学前教育管理平台',
       logo: '',
       themeColor: '#1890ff',
       description: '',
@@ -72,7 +72,7 @@ export const useSiteStore = defineStore(
      * 获取站点名称
      */
     const getSiteName = (): string => {
-      return siteInfo.value.siteName || 'XYGo Admin'
+      return siteInfo.value.siteName || '童声同音'
     }
 
     /**

@@ -1,18 +1,9 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card p-5 flex-b mb-5 max-sm:mb-4">
     <div>
-      <h2 class="text-2xl font-medium">关于项目</h2>
-      <p class="text-g-700 mt-1">{{ systemName }} 是基于 Vue3 + GoFrame 的开源中后台管理框架</p>
-      <p class="text-g-700 mt-1">内置权限管理、代码生成、系统监控等核心模块，开箱即用</p>
+      <h2 class="text-2xl font-medium">平台概况</h2>
+      <p class="text-g-700 mt-1">童声同音学前教育管理平台，专注幼儿拼音语音学习</p>
+      <p class="text-g-700 mt-1">覆盖学校、班级、教师、幼儿、家长全链条管理，助力教育均衡发展</p>
 
       <div class="flex flex-wrap gap-3.5 max-w-150 mt-9">
         <div
@@ -31,23 +22,14 @@
 </template>
 
 <script setup lang="ts">
-  import AppConfig from '@/config'
-  import { WEB_LINKS } from '@/utils/constants'
-
-  const systemName = AppConfig.systemInfo.name
-
   const linkList = [
-    { label: '项目官网', url: WEB_LINKS.HOME },
-    { label: '文档中心', url: WEB_LINKS.DOCS },
-    { label: 'GitHub', url: WEB_LINKS.GITHUB },
-    { label: 'Gitee', url: WEB_LINKS.GITEE }
+    { label: '教育仪表盘', url: '/admin#/education/dashboard' },
+    { label: '学习路径', url: '/admin#/education/learning-path' },
+    { label: '学校管理', url: '/admin#/education/school' },
+    { label: '幼儿管理', url: '/admin#/education/child' }
   ]
 
-  /**
-   * 在新标签页中打开指定 URL
-   * @param url 要打开的网页地址
-   */
   const goPage = (url: string): void => {
-    window.open(url, '_blank', 'noopener,noreferrer')
+    window.open(url, '_self')
   }
 </script>

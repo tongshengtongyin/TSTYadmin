@@ -1,17 +1,8 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-128 p-5 mb-5 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>代办事项</h4>
+        <h4>教学待办</h4>
         <p>待处理<span class="text-danger">3</span></p>
       </div>
     </div>
@@ -41,40 +32,12 @@
     complate: boolean
   }
 
-  /**
-   * 待办事项列表
-   * 记录每日工作任务及完成状态
-   */
   const list = reactive<TodoItem[]>([
-    {
-      username: '查看今天工作内容',
-      date: '上午 09:30',
-      complate: true
-    },
-    {
-      username: '回复邮件',
-      date: '上午 10:30',
-      complate: true
-    },
-    {
-      username: '工作汇报整理',
-      date: '上午 11:00',
-      complate: true
-    },
-    {
-      username: '产品需求会议',
-      date: '下午 02:00',
-      complate: false
-    },
-    {
-      username: '整理会议内容',
-      date: '下午 03:30',
-      complate: false
-    },
-    {
-      username: '明天工作计划',
-      date: '下午 06:30',
-      complate: false
-    }
+    { username: '审核声母学习内容', date: '上午 09:30', complate: true },
+    { username: '批改拼音跟读作业', date: '上午 10:30', complate: true },
+    { username: '更新班级学习进度', date: '上午 11:00', complate: true },
+    { username: '发布新关卡内容', date: '下午 02:00', complate: false },
+    { username: '整理学习诊断报告', date: '下午 03:30', complate: false },
+    { username: '准备明日教学计划', date: '下午 06:30', complate: false }
   ])
 </script>

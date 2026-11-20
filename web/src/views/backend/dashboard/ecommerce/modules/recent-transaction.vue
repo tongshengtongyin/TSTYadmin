@@ -1,17 +1,8 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <ArtTimelineListCard
     :list="timelineData"
-    title="最近交易"
-    subtitle="今日订单动态"
+    title="近期学习动态"
+    subtitle="今日学习记录"
     class="h-[27.8rem] mb-5 max-sm:mb-4"
   />
 </template>
@@ -24,43 +15,39 @@
     code?: string
   }
 
-  /**
-   * 最近交易时间线数据
-   * 记录今日订单处理、商品上架、支付等关键活动
-   */
   const timelineData: TimelineItem[] = [
     {
       time: '上午 09:30',
       status: 'rgb(73, 190, 255)',
-      content: '收到订单 #38291 支付 ¥385.90'
+      content: '小明 完成声母b关卡挑战'
     },
     {
       time: '上午 10:00',
       status: 'rgb(54, 158, 255)',
-      content: '新商品上架',
-      code: 'SKU-3467'
+      content: '小红 开始韵母a学习',
+      code: 'LEVEL-A01'
     },
     {
       time: '上午 12:00',
       status: 'rgb(103, 232, 207)',
-      content: '向供应商支付了 ¥6495.00'
+      content: '小华 获得5颗学习星星'
     },
     {
       time: '下午 14:30',
       status: 'rgb(255, 193, 7)',
-      content: '促销活动开始',
-      code: 'PROMO-2023'
+      content: '王老师 发布新作业',
+      code: 'HW-2026'
     },
     {
       time: '下午 15:45',
       status: 'rgb(255, 105, 105)',
-      content: '订单取消提醒',
-      code: 'ORD-9876'
+      content: '小丽 学习诊断报告生成',
+      code: 'RPT-9876'
     },
     {
       time: '下午 17:00',
       status: 'rgb(103, 232, 207)',
-      content: '完成日销售报表'
+      content: '完成日学习统计报表'
     }
   ]
 </script>

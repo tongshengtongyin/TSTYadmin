@@ -1,0 +1,187 @@
+package teacher
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/errors/gerror"
+
+	"xygo/internal/consts"
+	"xygo/internal/dao"
+	"xygo/internal/library/security"
+	"xygo/internal/model/do"
+	"xygo/internal/model/entity"
+	"xygo/internal/model/input/adminin"
+	"xygo/internal/service"
+	"xygo/utility"
+)
+
+type sTeacher struct{}
+
+func init() {
+	service.RegisterTeacher(New())
+}
+
+func New() *sTeacher {
+	return &sTeacher{}
+}
+
+func (s *sTeacher) List(ctx context.Context, in *adminin.TeacherListInp) (*adminin.TeacherListModel, error) {
+	builder := dao.Teacher.Ctx(ctx)
+
+	if in.SchoolDeptId > 0 {
+		builder = builder.Where("school_dept_id", in.SchoolDeptId)
+	}
+	if in.FullName != "" {
+		builder = builder.WhereLike("full_name", "%"+in.FullName+"%")
+	}
+	if in.Phone != "" {
+		builder = builder.WhereLike("phone", "%"+in.Phone+"%")
+	}
+	if in.Status == 0 || in.Status == 1 {
+		builder = builder.Where("status", in.Status)
+	}
+
+	total, err := builder.Count()
+	if err != nil {
+		return nil, err
+	}
+
+	var list []*adminin.TeacherListItem
+	err = builder.
+		Page(in.Page, in.PageSize).
+		OrderDesc("id").
+		Scan(&list)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, item := range list {
+		if item.SchoolDeptId > 0 {
+			var dept *entity.AdminDept
+			_ = dao.AdminDept.Ctx(ctx).Where("id", item.SchoolDeptId).Scan(&dept)
+			if dept != nil {
+				item.SchoolName = dept.Name
+			}
+		}
+		item.Phone = security.MaskMobile(item.Phone)
+		item.Email = security.MaskEmail(item.Email)
+	}
+
+	return &adminin.TeacherListModel{
+		List:  list,
+		Total: total,
+	}, nil
+}
+
+func (s *sTeacher) Detail(ctx context.Context, id uint64) (*adminin.TeacherListItem, error) {
+	var teacher *entity.Teacher
+	if err := dao.Teacher.Ctx(ctx).Where("id", id).Scan(&teacher); err != nil {
+		return nil, err
+	}
+	if teacher == nil {
+		return nil, gerror.NewCode(consts.CodeDataNotFound, "教师不存在")
+	}
+
+	item := &adminin.TeacherListItem{
+		Id:            teacher.Id,
+		UserId:        teacher.UserId,
+		SchoolDeptId:  teacher.SchoolDeptId,
+		TeacherNo:     teacher.TeacherNo,
+		FullName:      teacher.FullName,
+		Phone:         teacher.Phone,
+		Email:         teacher.Email,
+		AvatarUrl:     teacher.AvatarUrl,
+		Status:        teacher.Status,
+		LastLoginTime: int(teacher.LastLoginTime),
+		CreateTime:    int(teacher.CreateTime),
+		UpdateTime:    int(teacher.UpdateTime),
+	}
+
+	if teacher.SchoolDeptId > 0 {
+		var dept *entity.AdminDept
+		_ = dao.AdminDept.Ctx(ctx).Where("id", teacher.SchoolDeptId).Scan(&dept)
+		if dept != nil {
+			item.SchoolName = dept.Name
+		}
+	}
+
+	return item, nil
+}
+
+func (s *sTeacher) Save(ctx context.Context, in *adminin.TeacherSaveInp) (uint64, error) {
+	if in.SchoolDeptId > 0 {
+		var dept *entity.AdminDept
+		if err := dao.AdminDept.Ctx(ctx).Where("id", in.SchoolDeptId).Scan(&dept); err != nil {
+			return 0, err
+		}
+		if dept == nil {
+			return 0, gerror.NewCode(consts.CodeDataNotFound, "学校部门不存在")
+		}
+		if dept.DeptType != 6 {
+			return 0, gerror.NewCode(consts.CodeInvalidParam, "关联部门必须是学校类型")
+		}
+	}
+
+	if in.TeacherNo != "" && in.SchoolDeptId > 0 {
+		count, err := dao.Teacher.Ctx(ctx).
+			Where("school_dept_id", in.SchoolDeptId).
+			Where("teacher_no", in.TeacherNo).
+			WhereNot("id", in.Id).
+			Count()
+		if err != nil {
+			return 0, err
+		}
+		if count > 0 {
+			return 0, gerror.NewCode(consts.CodeInvalidParam, "同一学校内教师编号已存在")
+		}
+	}
+
+	if in.Phone != "" && len(in.Phone) != 11 {
+		return 0, gerror.NewCode(consts.CodeInvalidParam, "手机号必须为11位数字")
+	}
+
+	now := utility.NowUnix()
+	data := do.Teacher{
+		UserId:       in.UserId,
+		SchoolDeptId: in.SchoolDeptId,
+		TeacherNo:    in.TeacherNo,
+		FullName:     in.FullName,
+		Phone:        in.Phone,
+		Email:        in.Email,
+		AvatarUrl:    in.AvatarUrl,
+		Status:       in.Status,
+		UpdateTime:   now,
+	}
+
+	if in.Id == 0 {
+		data.CreateTime = now
+		r, err := dao.Teacher.Ctx(ctx).Data(data).OmitNil().Insert()
+		if err != nil {
+			return 0, err
+		}
+		lastId, err := r.LastInsertId()
+		if err != nil {
+			return 0, err
+		}
+		return uint64(lastId), nil
+	}
+
+	_, err := dao.Teacher.Ctx(ctx).Data(data).OmitNil().Where("id", in.Id).Update()
+	if err != nil {
+		return 0, err
+	}
+	return in.Id, nil
+}
+
+func (s *sTeacher) Delete(ctx context.Context, id uint64) error {
+	classCount, err := dao.ClassInfo.Ctx(ctx).Where("teacher_id", id).Count()
+	if err != nil {
+		return err
+	}
+	if classCount > 0 {
+		return gerror.NewCode(consts.CodeInvalidParam, "该教师还关联班级，无法删除")
+	}
+
+	_, err = dao.Teacher.Ctx(ctx).Where("id", id).Delete()
+	return err
+}

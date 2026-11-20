@@ -1,12 +1,3 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <ElRow :gutter="20" class="flex">
     <ElCol v-for="(item, index) in dataList" :key="index" :sm="12" :md="6" :lg="6">
@@ -42,42 +33,38 @@
     change: string
   }
 
-  /**
-   * 卡片统计数据列表
-   * 展示总访问次数、在线访客数、点击量和新用户等核心数据指标
-   */
   const dataList = reactive<CardDataItem[]>([
     {
-      des: '总访问次数',
-      icon: 'ri:pie-chart-line',
+      des: '学校总数',
+      icon: 'ri:school-line',
       startVal: 0,
       duration: 1000,
-      num: 9120,
-      change: '+20%'
+      num: 128,
+      change: '+5%'
     },
     {
-      des: '在线访客数',
-      icon: 'ri:group-line',
+      des: '教师总数',
+      icon: 'ri:user-star-line',
       startVal: 0,
       duration: 1000,
-      num: 182,
-      change: '+10%'
+      num: 856,
+      change: '+12%'
     },
     {
-      des: '点击量',
+      des: '幼儿总数',
+      icon: 'ri:baby-line',
+      startVal: 0,
+      duration: 1000,
+      num: 3520,
+      change: '+8%'
+    },
+    {
+      des: '今日活跃',
       icon: 'ri:fire-line',
       startVal: 0,
       duration: 1000,
-      num: 9520,
-      change: '-12%'
-    },
-    {
-      des: '新用户',
-      icon: 'ri:progress-2-line',
-      startVal: 0,
-      duration: 1000,
-      num: 156,
-      change: '+30%'
+      num: 2180,
+      change: '+15%'
     }
   ])
 </script>

@@ -1,18 +1,9 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card p-5 h-[28.2rem] mb-5 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>热销商品</h4>
-        <p>本周销售排行</p>
+        <h4>热门课程</h4>
+        <p>本周学习排行</p>
       </div>
     </div>
     <ArtLineChart
@@ -33,7 +24,7 @@
           <span class="text-sm text-g-600">{{ item.subtitle }}</span>
         </div>
         <div class="ml-auto px-3 py-1.5 text-sm text-center rounded" :class="item.valueBgClass">
-          <span>+{{ item.value }}</span>
+          <span>{{ item.value }}</span>
         </div>
       </div>
     </div>
@@ -50,32 +41,28 @@
     valueBgClass: string
   }
 
-  /**
-   * 本周热销商品列表
-   * 展示销量排名前三的商品信息
-   */
   const weeklyList: WeeklyItem[] = [
     {
-      icon: 'ri:money-cny-circle-line',
-      title: '智能手表Pro',
-      subtitle: '电子产品',
-      value: '1,286件',
+      icon: 'ri:volume-up-line',
+      title: '声母b学习',
+      subtitle: '声母单元',
+      value: '1,286人次',
       iconBgClass: 'bg-theme/12 text-theme',
       valueBgClass: 'bg-theme/12 text-theme'
     },
     {
-      icon: 'ri:money-cny-circle-line',
-      title: '时尚连衣裙',
-      subtitle: '女装服饰',
-      value: '892件',
+      icon: 'ri:volume-up-line',
+      title: '韵母a学习',
+      subtitle: '韵母单元',
+      value: '892人次',
       iconBgClass: 'bg-success/12 text-success',
       valueBgClass: 'bg-success/12 text-success'
     },
     {
-      icon: 'ri:money-cny-circle-line',
-      title: '厨房小家电',
-      subtitle: '家居用品',
-      value: '756件',
+      icon: 'ri:book-open-line',
+      title: '汉字认读',
+      subtitle: '汉字单元',
+      value: '756人次',
       iconBgClass: 'bg-error/12 text-error',
       valueBgClass: 'bg-error/12 text-error'
     }

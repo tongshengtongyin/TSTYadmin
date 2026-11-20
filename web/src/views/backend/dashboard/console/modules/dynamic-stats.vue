@@ -1,18 +1,9 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-128 p-5 mb-5 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>动态</h4>
-        <p>新增<span class="text-success">+6</span></p>
+        <h4>教学动态</h4>
+        <p>今日新增<span class="text-success">+6</span></p>
       </div>
     </div>
 
@@ -39,50 +30,14 @@
     target: string
   }
 
-  /**
-   * 用户动态列表
-   * 记录用户的关注、发文、提问、兑换等各类活动
-   */
   const list = reactive<DynamicItem[]>([
-    {
-      username: '中小鱼',
-      type: '关注了',
-      target: '誶誶淰'
-    },
-    {
-      username: '何小荷',
-      type: '发表文章',
-      target: 'Vue3 + Typescript + Vite 项目实战笔记'
-    },
-    {
-      username: '中小鱼',
-      type: '关注了',
-      target: '誶誶淰'
-    },
-    {
-      username: '何小荷',
-      type: '发表文章',
-      target: 'Vue3 + Typescript + Vite 项目实战笔记'
-    },
-    {
-      username: '誶誶淰',
-      type: '提出问题',
-      target: '主题可以配置吗'
-    },
-    {
-      username: '发呆草',
-      type: '兑换了物品',
-      target: '《奇特的一生》'
-    },
-    {
-      username: '甜筒',
-      type: '关闭了问题',
-      target: '发呆草'
-    },
-    {
-      username: '冷月呆呆',
-      type: '兑换了物品',
-      target: '《高效人士的七个习惯》'
-    }
+    { username: '王老师', type: '完成了', target: '声母b的教学' },
+    { username: '李老师', type: '发布了', target: '拼音跟读作业' },
+    { username: '张老师', type: '创建了', target: '韵母a学习关卡' },
+    { username: '陈老师', type: '审核了', target: '汉字认读课程内容' },
+    { username: '赵老师', type: '更新了', target: '词语拼读教学进度' },
+    { username: '小明', type: '完成了', target: '声母m关卡挑战' },
+    { username: '小红', type: '获得了', target: '5颗学习星星' },
+    { username: '小华', type: '解锁了', target: '韵母o学习关卡' }
   ])
 </script>

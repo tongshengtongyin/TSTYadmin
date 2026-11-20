@@ -13,21 +13,20 @@
  * 集中管理便于维护和更新链接地址
  */
 export const WEB_LINKS = {
-  // 项目官网
-  HOME: 'https://www.xygoadmin.com',
+  // 平台首页
+  HOME: '/',
 
-  // GitHub 仓库
-  GITHUB: 'https://github.com/z312193608/xygo-admin',
-  GITHUB_HOME: 'https://github.com/z312193608/xygo-admin',
-
-  // Gitee 仓库
-  GITEE: 'https://gitee.com/a751300685a/xygo-admin',
+  // 帮助中心
+  HELP: '/docs',
 
   // 文档中心（门户 /docs 页面）
   DOCS: '/docs',
 
+  // 教学资源
+  RESOURCES: '/docs',
+
   // 在线演示
-  DEMO: 'https://www.xygoadmin.com',
+  DEMO: '',
 
   // 精简版本（暂无）
   LiteVersion: '',
@@ -35,12 +34,12 @@ export const WEB_LINKS = {
   // 旧版本（暂无）
   OldVersion: '',
 
-  // 项目社区（暂无，后续主版本提供）
+  // 项目社区（暂无）
   COMMUNITY: '',
 
   // 项目介绍
-  INTRODUCE: 'https://www.xygoadmin.com',
+  INTRODUCE: '/',
 
-  // B站主页
-  BILIBILI: 'https://www.xygoadmin.com'
+  // 教师培训
+  TRAINING: '/docs'
 }

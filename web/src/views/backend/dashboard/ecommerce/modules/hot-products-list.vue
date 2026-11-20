@@ -1,18 +1,9 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card p-5 h-[27.8rem] mb-5 overflow-hidden max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>热销产品</h4>
-        <p>本月销售情况</p>
+        <h4>热门课程</h4>
+        <p>本月学习情况</p>
       </div>
     </div>
 
@@ -25,7 +16,7 @@
         :header-cell-style="{ background: 'transparent' }"
       >
         <template #default>
-          <ElTableColumn label="产品" prop="product" width="220px">
+          <ElTableColumn label="课程" prop="product" width="220px">
             <template #default="scope">
               <div class="flex-c">
                 <img class="size-12.5 object-cover rounded-md" :src="scope.row.image" />
@@ -36,23 +27,23 @@
               </div>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="价格" prop="price">
+          <ElTableColumn label="关卡数" prop="levelCount">
             <template #default="scope">
-              <span class="font-semibold">¥{{ scope.row.price.toLocaleString() }}</span>
+              <span class="font-semibold">{{ scope.row.levelCount }}</span>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="库存" prop="stock">
+          <ElTableColumn label="状态" prop="status">
             <template #default="scope">
               <div
                 class="inline-block px-2 py-1 text-xs font-medium rounded"
-                :class="getStockClass(scope.row.stock)"
+                :class="getStatusClass(scope.row.status)"
               >
-                {{ getStockStatus(scope.row.stock) }}
+                {{ getStatusText(scope.row.status) }}
               </div>
             </template>
           </ElTableColumn>
-          <ElTableColumn label="销量" prop="sales" />
-          <ElTableColumn label="销售趋势" width="240">
+          <ElTableColumn label="学习人数" prop="learnerCount" />
+          <ElTableColumn label="完成率" width="240">
             <template #default="scope">
               <ElProgress :percentage="scope.row.pro" :color="scope.row.color" :stroke-width="4" />
             </template>
@@ -71,12 +62,12 @@
   import product5 from '@/assets/images/3d/icon5.webp'
   import product6 from '@/assets/images/3d/icon6.webp'
 
-  interface ProductItem {
+  interface CourseItem {
     name: string
     category: string
-    price: number
-    stock: number
-    sales: number
+    levelCount: number
+    status: number
+    learnerCount: number
     percentage: number
     pro: number
     color: string
@@ -84,112 +75,26 @@
   }
 
   const ANIMATION_DELAY = 100
-  const STOCK_THRESHOLD = {
-    LOW: 20,
-    MEDIUM: 50
-  } as const
 
-  /**
-   * 热销产品表格数据
-   * 包含产品信息、库存、销量和销售趋势
-   */
-  const tableData = reactive<ProductItem[]>([
-    {
-      name: '智能手表 Pro',
-      category: '电子设备',
-      price: 1299,
-      stock: 156,
-      sales: 423,
-      percentage: 75,
-      pro: 0,
-      color: 'var(--art-primary)',
-      image: product1
-    },
-    {
-      name: '无线蓝牙耳机',
-      category: '音频设备',
-      price: 499,
-      stock: 89,
-      sales: 652,
-      percentage: 85,
-      pro: 0,
-      color: 'var(--art-success)',
-      image: product2
-    },
-    {
-      name: '机械键盘',
-      category: '电脑配件',
-      price: 399,
-      stock: 12,
-      sales: 238,
-      percentage: 45,
-      pro: 0,
-      color: 'var(--art-warning)',
-      image: product3
-    },
-    {
-      name: '超薄笔记本电脑',
-      category: '电子设备',
-      price: 5999,
-      stock: 0,
-      sales: 126,
-      percentage: 30,
-      pro: 0,
-      color: 'var(--art-error)',
-      image: product4
-    },
-    {
-      name: '智能音箱',
-      category: '智能家居',
-      price: 799,
-      stock: 45,
-      sales: 321,
-      percentage: 60,
-      pro: 0,
-      color: 'var(--art-info)',
-      image: product5
-    },
-    {
-      name: '游戏手柄',
-      category: '游戏配件',
-      price: 299,
-      stock: 78,
-      sales: 489,
-      percentage: 70,
-      pro: 0,
-      color: 'var(--art-secondary)',
-      image: product6
-    }
+  const tableData = reactive<CourseItem[]>([
+    { name: '声母学习', category: '声母单元', levelCount: 8, status: 1, learnerCount: 423, percentage: 75, pro: 0, color: 'var(--art-primary)', image: product1 },
+    { name: '韵母学习', category: '韵母单元', levelCount: 6, status: 1, learnerCount: 652, percentage: 85, pro: 0, color: 'var(--art-success)', image: product2 },
+    { name: '汉字认读', category: '汉字单元', levelCount: 12, status: 0, learnerCount: 238, percentage: 45, pro: 0, color: 'var(--art-warning)', image: product3 },
+    { name: '词语拼读', category: '词语单元', levelCount: 10, status: 0, learnerCount: 126, percentage: 30, pro: 0, color: 'var(--art-error)', image: product4 },
+    { name: '短语朗读', category: '短语单元', levelCount: 5, status: 1, learnerCount: 321, percentage: 60, pro: 0, color: 'var(--art-info)', image: product5 },
+    { name: '声调练习', category: '声调单元', levelCount: 4, status: 1, learnerCount: 489, percentage: 70, pro: 0, color: 'var(--art-secondary)', image: product6 }
   ])
 
-  /**
-   * 根据库存数量获取状态文本
-   * @param stock 库存数量
-   * @returns 库存状态文本
-   */
-  const getStockStatus = (stock: number): string => {
-    if (stock === 0) return '缺货'
-    if (stock < STOCK_THRESHOLD.LOW) return '低库存'
-    if (stock < STOCK_THRESHOLD.MEDIUM) return '适中'
-    return '充足'
+  const getStatusText = (status: number): string => {
+    if (status === 1) return '已发布'
+    return '草稿'
   }
 
-  /**
-   * 根据库存数量获取状态样式类名
-   * @param stock 库存数量
-   * @returns CSS 类名
-   */
-  const getStockClass = (stock: number): string => {
-    if (stock === 0) return 'text-danger bg-danger/12'
-    if (stock < STOCK_THRESHOLD.LOW) return 'text-warning bg-warning/12'
-    if (stock < STOCK_THRESHOLD.MEDIUM) return 'text-info bg-info/12'
-    return 'text-success bg-success/12'
+  const getStatusClass = (status: number): string => {
+    if (status === 1) return 'text-success bg-success/12'
+    return 'text-warning bg-warning/12'
   }
 
-  /**
-   * 添加进度条动画效果
-   * 延迟后将进度值从 0 更新到目标百分比，触发动画
-   */
   const addAnimation = (): void => {
     setTimeout(() => {
       tableData.forEach((item) => {

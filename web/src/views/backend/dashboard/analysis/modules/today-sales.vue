@@ -1,18 +1,9 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-82 p-5 mb-5 overflow-hidden max-lg:h-auto max-sm:mb-4">
     <div class="art-card-header pr-0">
       <div class="title">
-        <h4>今日销售</h4>
-        <p>销售总结</p>
+        <h4>今日学习</h4>
+        <p>学习数据总结</p>
       </div>
       <div class="flex-cc h-7.5 min-w-17 border border-g-300 rounded-lg text-g-500 c-p">
         <ArtSvgIcon icon="ri:arrow-up-line" class="text-base mr-1.5" />
@@ -58,38 +49,10 @@
     class: string
   }
 
-  /**
-   * 今日销售数据统计
-   * 包含销售额、订单量、产品销量和新客户数等关键指标
-   */
   const salesData = ref<SalesDataItem[]>([
-    {
-      label: '总销售额',
-      value: 999,
-      change: '+10%',
-      icon: 'ri:bar-chart-box-ai-line',
-      class: 'bg-theme'
-    },
-    {
-      label: '总订单量',
-      value: 300,
-      change: '+15%',
-      icon: 'ri:bar-chart-grouped-line',
-      class: 'bg-warning'
-    },
-    {
-      label: '产品销售量',
-      value: 56,
-      change: '-5%',
-      icon: 'ri:bar-chart-2-line',
-      class: 'bg-error'
-    },
-    {
-      label: '新客户数',
-      value: 68,
-      change: '+8%',
-      icon: 'ri:user-add-line',
-      class: 'bg-success'
-    }
+    { label: '总学习次数', value: 2856, change: '+10%', icon: 'ri:book-open-line', class: 'bg-theme' },
+    { label: '完成关卡数', value: 832, change: '+15%', icon: 'ri:flag-line', class: 'bg-warning' },
+    { label: '获得星星', value: 1560, change: '+8%', icon: 'ri:star-line', class: 'bg-success' },
+    { label: '新增幼儿', value: 42, change: '+5%', icon: 'ri:user-add-line', class: 'bg-error' }
   ])
 </script>

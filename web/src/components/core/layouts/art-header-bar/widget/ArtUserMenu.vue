@@ -50,9 +50,9 @@
             <ArtSvgIcon icon="ri:book-2-line" />
             <span>{{ $t('topBar.user.docs') }}</span>
           </li>
-          <li class="btn-item" @click="toGithub()">
-            <ArtSvgIcon icon="ri:github-line" />
-            <span>{{ $t('topBar.user.github') }}</span>
+          <li class="btn-item" @click="toHelpCenter()">
+            <ArtSvgIcon icon="ri:question-line" />
+            <span>帮助中心</span>
           </li>
           <li class="btn-item" @click="lockScreen()">
             <ArtSvgIcon icon="ri:lock-line" />
@@ -129,10 +129,10 @@
   }
 
   /**
-   * 打开 GitHub 页面
+   * 打开帮助中心
    */
-  const toGithub = (): void => {
-    window.open(WEB_LINKS.GITHUB)
+  const toHelpCenter = (): void => {
+    window.open(WEB_LINKS.HELP)
   }
 
   /**

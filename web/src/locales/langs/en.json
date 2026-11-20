@@ -238,11 +238,11 @@
   },
   "login": {
     "leftView": {
-      "title": "A backend system of beauty and efficiency",
-      "subTitle": "A sleek and practical interface for a great user experience"
+      "title": "TongShengTongYin · Preschool Education Platform",
+      "subTitle": "Scientific voice assessment for every child's confident speech"
     },
-    "title": "Welcome back",
-    "subTitle": "Please enter your account and password to login",
+    "title": "Welcome",
+    "subTitle": "Please enter your account and password",
     "roles": {
       "super": "Super Admin",
       "admin": "Admin",
@@ -333,69 +333,10 @@
     "dashboard": {
       "title": "Dashboard",
       "console": "Console",
-      "analysis": "Analysis",
-      "ecommerce": "Ecommerce"
+      "analysis": "Learning Analysis",
+      "dataview": "Data View"
     },
-    "widgets": {
-      "title": "Components",
-      "icon": "Icon",
-      "imageCrop": "Image Crop",
-      "excel": "Excel Import Export",
-      "video": "Video Player",
-      "countTo": "Count To",
-      "wangEditor": "Wang Editor",
-      "watermark": "Watermark",
-      "contextMenu": "Context Menu",
-      "qrcode": "QR Code",
-      "drag": "Drag",
-      "textScroll": "Text Scroll",
-      "fireworks": "Fireworks",
-      "elementUI": "Component Overview"
-    },
-    "template": {
-      "title": "Template Center",
-      "chat": "Chat",
-      "cards": "Cards",
-      "banners": "Banners",
-      "charts": "Charts",
-      "map": "Map",
-      "calendar": "Calendar",
-      "pricing": "Pricing"
-    },
-    "article": {
-      "title": "Article",
-      "articleList": "Article List",
-      "articleDetail": "Article Detail",
-      "comment": "Comment",
-      "articlePublish": "Article Publish"
-    },
-    "result": {
-      "title": "Result Page",
-      "success": "Success",
-      "fail": "Fail"
-    },
-    "exception": {
-      "title": "Exception",
-      "forbidden": "403",
-      "notFound": "404",
-      "serverError": "500"
-    },
-    "examples": {
-      "title": "Feature Examples",
-      "tabs": "Tabs",
-      "tablesBasic": "Basic Tables",
-      "tables": "Advanced Tables",
-      "tablesTree": "Tree Table Layout",
-      "forms": "Forms",
-      "searchBar": "Search Form",
-      "socketChat": "Socket Connection",
-      "permission": {
-        "title": "Frontend Permission",
-        "switchRole": "Toggle Auth",
-        "buttonAuth": "Button Authority",
-        "pageVisibility": "Super Admin Visibility"
-      }
-    },
+
     "system": {
       "title": "System Settings",
       "user": "User Manage",
@@ -431,6 +372,26 @@
       "document": "Document",
       "liteVersion": "Lite Version",
       "oldVersion": "v2.6.1 Version"
+    },
+    "education": {
+      "title": "Education",
+      "dashboard": "Overview",
+      "school": "School",
+      "class": "Class",
+      "teacher": "Teacher",
+      "child": "Child",
+      "parent": "Parent",
+      "learningUnit": "Learning Unit",
+      "learningLevel": "Learning Level",
+      "learningLesson": "Learning Lesson",
+      "learningPath": "Learning Path",
+      "report": "Learning Report",
+      "childReport": "Child Report",
+      "diagnosis": "Diagnosis",
+      "homework": "Homework",
+      "dataScreen": "Data Screen",
+      "reportExport": "Report Export",
+      "experience": "Experience"
     }
   },
   "table": {

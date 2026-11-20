@@ -20,6 +20,8 @@ type DeptListInp struct {
 type DeptListItem struct {
 	Id         uint64          `json:"id"         dc:"部门ID"`
 	ParentId   uint64          `json:"parentId"   dc:"上级部门ID"`
+	DeptType   int             `json:"deptType"   dc:"层级类型:0普通,1国家,2省,3市,4区,5社区,6学校,7年级,8班级"`
+	RegionCode string          `json:"regionCode" dc:"行政区划代码"`
 	Name       string          `json:"name"       dc:"部门名称"`
 	Sort       int             `json:"sort"       dc:"排序"`
 	Status     int             `json:"status"     dc:"状态:0禁用,1启用"`
@@ -41,12 +43,14 @@ type DeptDetailInp struct {
 
 // DeptSaveInp 部门新增/编辑入参
 type DeptSaveInp struct {
-	Id       uint64 `p:"id"       json:"id"       dc:"部门ID（为空表示新增）"`
-	ParentId uint64 `p:"parentId" d:"0"           json:"parentId" dc:"上级部门ID，0表示根部门"`
-	Name     string `p:"name"     v:"required#部门名称不能为空" json:"name"     dc:"部门名称"`
-	Sort     int    `p:"sort"     d:"0"           json:"sort"     dc:"排序"`
-	Status   int    `p:"status"   d:"1"           json:"status"   dc:"状态:0禁用,1启用"`
-	Remark   string `p:"remark"                   json:"remark"   dc:"备注"`
+	Id         uint64 `p:"id"         json:"id"         dc:"部门ID（为空表示新增）"`
+	ParentId   uint64 `p:"parentId"   d:"0"             json:"parentId"   dc:"上级部门ID，0表示根部门"`
+	DeptType   int    `p:"deptType"   d:"0"             json:"deptType"   dc:"层级类型:0普通,1国家,2省,3市,4区,5社区,6学校,7年级,8班级"`
+	RegionCode string `p:"regionCode"                   json:"regionCode" dc:"行政区划代码(省/市/区类型必填)"`
+	Name       string `p:"name"       v:"required#部门名称不能为空" json:"name"       dc:"部门名称"`
+	Sort       int    `p:"sort"       d:"0"             json:"sort"       dc:"排序"`
+	Status     int    `p:"status"     d:"1"             json:"status"     dc:"状态:0禁用,1启用"`
+	Remark     string `p:"remark"                       json:"remark"     dc:"备注"`
 }
 
 // DeptDeleteInp 部门删除入参

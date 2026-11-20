@@ -16,7 +16,7 @@ export const dashboardRoutes: AppRouteRecord = {
   component: '/index/index',
   meta: {
     title: 'menus.dashboard.title',
-    icon: 'ri:pie-chart-line',
+    icon: 'ri:dashboard-line',
     roles: ['R_SUPER', 'R_ADMIN']
   },
   children: [
@@ -37,17 +37,17 @@ export const dashboardRoutes: AppRouteRecord = {
       component: '/dashboard/analysis',
       meta: {
         title: 'menus.dashboard.analysis',
-        icon: 'ri:align-item-bottom-line',
+        icon: 'ri:bar-chart-grouped-line',
         keepAlive: false
       }
     },
     {
-      path: 'ecommerce',
-      name: 'Ecommerce',
+      path: 'dataview',
+      name: 'DataView',
       component: '/dashboard/ecommerce',
       meta: {
-        title: 'menus.dashboard.ecommerce',
-        icon: 'ri:bar-chart-box-line',
+        title: 'menus.dashboard.dataview',
+        icon: 'ri:data-line',
         keepAlive: false
       }
     }

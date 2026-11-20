@@ -58,4 +58,7 @@ var (
 
 	// CodeServerError 服务器内部错误
 	CodeServerError = gcode.New(50000, "服务器错误", nil)
+
+	// CodeTooManyRequests 请求过于频繁（限流）
+	CodeTooManyRequests = gcode.New(42900, "请求过于频繁", nil)
 )

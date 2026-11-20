@@ -1,17 +1,8 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-100 p-5 mb-5 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>目标与实际</h4>
+        <h4>目标达成</h4>
       </div>
     </div>
 
@@ -48,39 +39,26 @@
     data: number[]
   }
 
-  /**
-   * 一周的日期标签
-   */
   const weekDays = ref(['周一', '周二', '周三', '周四', '周五', '周六', '周日'])
 
-  /**
-   * 目标与实际销售数据
-   * 展示一周内的线上销售情况
-   */
   const revenueData = ref<RevenueDataItem[]>([
-    {
-      name: '线上销售',
-      data: [12, 13, 5, 15, 10, 15, 18]
-    }
+    { name: '实际完成', data: [12, 13, 5, 15, 10, 15, 18] }
   ])
 
-  /**
-   * 统计项数据
-   */
   const totalItems = [
     {
-      icon: 'ri:shopping-bag-line',
+      icon: 'ri:check-double-line',
       iconClass: 'text-theme bg-theme/12',
-      label: '实际销售额',
-      subLabel: '全球',
+      label: '实际完成关卡',
+      subLabel: '本周',
       value: '8,823',
       valueClass: 'text-theme'
     },
     {
-      icon: 'ri:money-dollar-circle-line',
+      icon: 'ri:target-line',
       iconClass: 'text-theme bg-theme/12',
-      label: '目标销售额',
-      subLabel: '商业',
+      label: '目标完成关卡',
+      subLabel: '本周',
       value: '12,122',
       valueClass: 'text-theme'
     }

@@ -252,30 +252,33 @@
               <span class="font-heading font-extrabold text-2xl text-clay-foreground tracking-tight">{{ siteNameFirst }}<span class="text-clay-accent">{{ siteNameLast }}</span></span>
             </div>
             <p class="text-clay-muted max-w-sm leading-relaxed">
-              {{ siteStore.getSiteSubtitle() || '基于 Vue3 + GoFrame 的开源中后台管理框架，开箱即用，快速启动你的业务开发。' }}
+              {{ siteStore.getSiteSubtitle() || '科学评估幼儿语音发展，助力每颗童心自信发声' }}
             </p>
           </div>
           <div>
-            <h4 class="font-heading font-bold text-clay-foreground mb-6">产品</h4>
+            <h4 class="font-heading font-bold text-clay-foreground mb-6">平台</h4>
             <ul class="space-y-3">
-              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">文档中心</RouterLink></li>
-              <li><a href="https://www.xygoadmin.com" target="_blank" class="text-clay-muted hover:text-clay-accent transition-colors">在线演示</a></li>
+              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">帮助中心</RouterLink></li>
+              <li><RouterLink to="/" class="text-clay-muted hover:text-clay-accent transition-colors">教育门户</RouterLink></li>
             </ul>
           </div>
           <div>
             <h4 class="font-heading font-bold text-clay-foreground mb-6">资源</h4>
             <ul class="space-y-3">
-              <li><a href="https://github.com/z312193608/xygo-admin" target="_blank" class="text-clay-muted hover:text-clay-accent transition-colors">GitHub</a></li>
-              <li><a href="https://gitee.com/a751300685a/xygo-admin" target="_blank" class="text-clay-muted hover:text-clay-accent transition-colors">Gitee</a></li>
+              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">教学手册</RouterLink></li>
+              <li><RouterLink to="/docs" class="text-clay-muted hover:text-clay-accent transition-colors">教师培训</RouterLink></li>
             </ul>
           </div>
         </div>
         <div class="border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <p class="text-sm text-clay-muted font-medium">&copy; {{ new Date().getFullYear() }} {{ siteName }}. All rights reserved.</p>
           <div class="flex gap-4">
-            <a href="https://github.com/z312193608/xygo-admin" target="_blank" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
-              <ArtSvgIcon icon="ri:github-fill" class="text-[22px]" />
-            </a>
+            <RouterLink to="/docs" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
+              <ArtSvgIcon icon="ri:book-open-line" class="text-[22px]" />
+            </RouterLink>
+            <RouterLink to="/" class="w-12 h-12 rounded-full bg-white shadow-clay-btn hover:shadow-clay-btn-hover flex items-center justify-center text-clay-foreground transition-all hover:-translate-y-1">
+              <ArtSvgIcon icon="ri:graduation-cap-line" class="text-[22px]" />
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -389,14 +392,6 @@ const navEntries = computed<NavEntry[]>(() => {
       list.push({ key, mode: 'link', name: m.title, icon, url, isExternal })
     }
   }
-  list.push({
-    key: 'nav-qq',
-    mode: 'link',
-    name: '加入QQ群',
-    icon: 'ri:qq-line',
-    url: 'https://qm.qq.com/q/dwSdPBjkhU',
-    isExternal: true,
-  })
   return list
 })
 

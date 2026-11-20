@@ -27,7 +27,6 @@ import (
 // - 系统配置预加载
 // - 超级管理员/基础数据校验
 func Init(ctx context.Context) {
-	// 时区：从配置读取，默认 Asia/Shanghai
 	tz := g.Cfg().MustGet(ctx, "server.timezone", "Asia/Shanghai").String()
 	if err := gtime.SetTimeZone(tz); err != nil {
 		g.Log().Fatalf(ctx, "failed to set timezone: %+v", err)
@@ -36,6 +35,8 @@ func Init(ctx context.Context) {
 
 	g.Log().Infof(ctx, "xygo server starting with timezone: %s", tz)
 
-	// 初始化系统配置（SysConfig 已由 logic/sysconfig 包 init() 自动注册）
+	initDatabase(ctx)
+
 	service.SysConfig().InitConfig(ctx)
 }
+

@@ -22,6 +22,7 @@ import (
 	"github.com/gogf/gf/v2/os/gres"
 
 	"xygo/internal/controller/admin"
+	"xygo/internal/controller/app"
 	"xygo/internal/controller/hello"
 	"xygo/internal/controller/member"
 	"xygo/internal/controller/site"
@@ -146,12 +147,13 @@ var (
 			group.Group("/", func(ag *ghttp.RouterGroup) {
 				ag.Middleware(middleware.AdminAuth)
 				ag.Middleware(middleware.AdminPermission)
+				ag.Middleware(middleware.DataScope)
 				ag.Middleware(middleware.DemoGuard)
 				ag.Middleware(middleware.OperationLog)
-					ag.Bind(
-						admin.NewV1(),
-					)
-				})
+				ag.Bind(
+					admin.NewV1(),
+				)
+			})
 
 			// 会员接口（前台用户，使用 Xy-User-Token）
 			group.Group("/member", func(mg *ghttp.RouterGroup) {
@@ -161,6 +163,7 @@ var (
 					member.NewV1(),
 				)
 			})
+
 			// 微信小程序接口（复用 MemberAuth 体系，/wm/auth/login 已在白名单）
 			group.Group("/wm", func(wg *ghttp.RouterGroup) {
 				wg.Middleware(middleware.MemberAuth)
@@ -168,7 +171,17 @@ var (
 					wm.NewV1(),
 				)
 			})
+
+			// APP端接口（独立认证体系，Redis Token）
+			// 认证相关路由无需 AppAuth，业务路由需 AppAuth + AppRateLimit
+			group.Group("/app", func(apg *ghttp.RouterGroup) {
+				apg.Middleware(middleware.AppAuth)
+				apg.Middleware(middleware.AppRateLimit)
+				apg.Bind(
+					app.NewV1(),
+				)
 			})
+		})
 
 			// =============== WebSocket 端点 ===============
 			s.Group("/socket", func(group *ghttp.RouterGroup) {

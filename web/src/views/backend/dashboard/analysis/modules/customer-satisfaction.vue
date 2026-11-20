@@ -1,17 +1,8 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card h-100 p-5 mb-5 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>客户满意度</h4>
+        <h4>学习完成率</h4>
       </div>
     </div>
     <ArtLineChart
@@ -34,24 +25,16 @@
     endOpacity: 0
   } as const
 
-  /**
-   * X 轴数据配置
-   * 表示一周的天数（周一到周日）
-   */
   const xAxisData = ['1', '2', '3', '4', '5', '6', '7']
 
-  /**
-   * 客户满意度图表数据
-   * 对比上个月和本月的满意度趋势
-   */
   const chartData = computed<LineDataItem[]>(() => [
     {
-      name: '上个月',
+      name: '上月完成率',
       data: [65, 72, 68, 75, 82, 78, 85],
       areaStyle: AREA_STYLE_CONFIG
     },
     {
-      name: '本月',
+      name: '本月完成率',
       data: [78, 85, 82, 88, 92, 89, 95],
       areaStyle: AREA_STYLE_CONFIG
     }

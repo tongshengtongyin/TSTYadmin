@@ -97,7 +97,7 @@
         />
 
         <!-- 门户首页入口 -->
-        <ElTooltip content="门户首页" placement="bottom" :show-after="300">
+        <ElTooltip content="教育门户" placement="bottom" :show-after="300">
           <ArtIconButton
             icon="ri:global-line"
             class="portal-btn"

@@ -15,31 +15,21 @@
  */
 import { AppRouteRecord } from '@/types/router'
 import { dashboardRoutes } from './dashboard'
-import { templateRoutes } from './template'
-import { widgetsRoutes } from './widgets'
-import { examplesRoutes } from './examples'
 import { systemRoutes } from './system'
-import { articleRoutes } from './article'
-import { resultRoutes } from './result'
-import { exceptionRoutes } from './exception'
 import { safeguardRoutes } from './safeguard'
 import { developRoutes } from './develop'
 import { helpRoutes } from './help'
+import { educationRoutes } from './education'
 
 /**
  * 后台路由模块列表
  */
 export const backendRoutes: AppRouteRecord[] = [
   dashboardRoutes,
-  templateRoutes,
-  widgetsRoutes,
-  examplesRoutes,
   systemRoutes,
-  articleRoutes,
-  resultRoutes,
-  exceptionRoutes,
   safeguardRoutes,
   developRoutes,
+  educationRoutes,
   ...helpRoutes
 ]
 
@@ -49,14 +39,9 @@ export const routeModules = backendRoutes
 // 导出各模块路由
 export {
   dashboardRoutes,
-  templateRoutes,
-  widgetsRoutes,
-  examplesRoutes,
   systemRoutes,
-  articleRoutes,
-  resultRoutes,
-  exceptionRoutes,
   safeguardRoutes,
   developRoutes,
+  educationRoutes,
   helpRoutes
 }

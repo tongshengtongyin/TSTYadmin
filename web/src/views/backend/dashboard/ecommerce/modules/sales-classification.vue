@@ -1,51 +1,42 @@
-<!-- +----------------------------------------------------------------------
-  | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-  +----------------------------------------------------------------------
-  | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-  +----------------------------------------------------------------------
-  | Licensed ( https://opensource.org/licenses/MIT )
-  +----------------------------------------------------------------------
-  | Author: 喜羊羊 <751300685@qq.com>
-  +---------------------------------------------------------------------- -->
 <template>
   <div class="art-card p-5 mb-5 h-105 max-sm:mb-4">
     <div class="art-card-header">
       <div class="title">
-        <h4>销售分类</h4>
-        <p>按产品类别</p>
+        <h4>学习内容分类</h4>
+        <p>按内容类型</p>
       </div>
     </div>
 
     <ArtRingChart
       :data="[
-        { value: 30, name: '电子产品' },
-        { value: 55, name: '服装鞋包' },
-        { value: 36, name: '家居用品' }
+        { value: 30, name: '声母学习' },
+        { value: 55, name: '韵母学习' },
+        { value: 36, name: '汉字认读' }
       ]"
       :color="['#4C87F3', '#EDF2FF', '#8BD8FC']"
       :radius="['70%', '80%']"
       height="16.5rem"
       :showLabel="false"
       :borderRadius="0"
-      centerText="¥300,458"
+      centerText="3,520课时"
     />
     <div class="flex justify-around">
       <div class="flex-c">
         <div class="flex-cc size-10.5 mr-2.5 text-theme bg-theme/10 rounded-lg">
-          <ArtSvgIcon icon="ri:money-cny-circle-line" class="text-xl" />
+          <ArtSvgIcon icon="ri:book-open-line" class="text-xl" />
         </div>
         <div>
-          <p class="text-lg">¥500,458</p>
-          <span class="text-sm">总收入</span>
+          <p class="text-lg">8,523</p>
+          <span class="text-sm">总学习次数</span>
         </div>
       </div>
       <div class="flex-c">
         <div class="flex-cc size-10.5 mr-2.5 text-theme bg-theme/10 rounded-lg">
-          <ArtSvgIcon icon="ri:heart-3-line" class="text-xl" />
+          <ArtSvgIcon icon="ri:star-line" class="text-xl" />
         </div>
         <div>
-          <p class="text-lg">¥130,580</p>
-          <span class="text-sm">净利润</span>
+          <p class="text-lg">2,860</p>
+          <span class="text-sm">获得星星</span>
         </div>
       </div>
     </div>

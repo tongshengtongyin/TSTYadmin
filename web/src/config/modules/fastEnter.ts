@@ -21,8 +21,8 @@ const fastEnterConfig: FastEnterConfig = {
   // 应用列表
   applications: [
     {
-      name: '工作台',
-      description: '系统概览与数据统计',
+      name: '教育工作台',
+      description: '教学概览与数据统计',
       icon: 'ri:pie-chart-line',
       iconColor: '#377dff',
       enabled: true,
@@ -30,67 +30,58 @@ const fastEnterConfig: FastEnterConfig = {
       routeName: 'Console'
     },
     {
-      name: '分析页',
-      description: '数据分析与可视化',
-      icon: 'ri:game-line',
+      name: '学习分析',
+      description: '学习数据分析与可视化',
+      icon: 'ri:bar-chart-line',
       iconColor: '#ff3b30',
       enabled: true,
       order: 2,
       routeName: 'Analysis'
     },
     {
-      name: '礼花效果',
-      description: '动画特效展示',
-      icon: 'ri:loader-line',
+      name: '数据看板',
+      description: '教学数据综合看板',
+      icon: 'ri:dashboard-line',
       iconColor: '#7A7FFF',
       enabled: true,
       order: 3,
-      routeName: 'Fireworks'
+      routeName: 'DataView'
     },
     {
-      name: '聊天',
-      description: '即时通讯功能',
-      icon: 'ri:user-line',
+      name: '学校管理',
+      description: '学校信息与层级管理',
+      icon: 'ri:school-line',
       iconColor: '#13DEB9',
       enabled: true,
       order: 4,
-      routeName: 'Chat'
+      routeName: 'EducationSchool'
     },
     {
-      name: '官方文档',
-      description: '使用指南与开发文档',
-      icon: 'ri:bill-line',
+      name: '幼儿管理',
+      description: '幼儿信息与学习进度',
+      icon: 'ri:parent-line',
       iconColor: '#ffb100',
       enabled: true,
       order: 5,
-      link: WEB_LINKS.DOCS
+      routeName: 'EducationChild'
     },
     {
-      name: '技术支持',
-      description: '技术支持与问题反馈',
-      icon: 'ri:user-location-line',
+      name: '学习路径',
+      description: '课程单元与关卡路径',
+      icon: 'ri:route-line',
       iconColor: '#ff6b6b',
       enabled: true,
       order: 6,
-      link: WEB_LINKS.COMMUNITY
+      routeName: 'LearningPath'
     },
     {
-      name: '更新日志',
-      description: '版本更新与变更记录',
-      icon: 'ri:gamepad-line',
+      name: '帮助中心',
+      description: '使用指南与教学手册',
+      icon: 'ri:question-line',
       iconColor: '#38C0FC',
       enabled: true,
       order: 7,
-      routeName: 'ChangeLog'
-    },
-    {
-      name: '哔哩哔哩',
-      description: '技术分享与交流',
-      icon: 'ri:bilibili-line',
-      iconColor: '#FB7299',
-      enabled: true,
-      order: 8,
-      link: WEB_LINKS.BILIBILI
+      link: WEB_LINKS.HELP
     }
   ],
   // 快速链接
@@ -102,34 +93,16 @@ const fastEnterConfig: FastEnterConfig = {
       routeName: 'Login'
     },
     {
-      name: '注册',
-      enabled: true,
-      order: 2,
-      routeName: 'Register'
-    },
-    {
       name: '忘记密码',
       enabled: true,
-      order: 3,
+      order: 2,
       routeName: 'ForgetPassword'
-    },
-    {
-      name: '定价',
-      enabled: true,
-      order: 4,
-      routeName: 'Pricing'
     },
     {
       name: '个人中心',
       enabled: true,
-      order: 5,
+      order: 3,
       routeName: 'UserCenter'
-    },
-    {
-      name: '留言管理',
-      enabled: true,
-      order: 6,
-      routeName: 'ArticleComment'
     }
   ]
 }

@@ -21,29 +21,42 @@ type AdminDeptDao struct {
 
 // AdminDeptColumns defines and stores column names for the table xy_admin_dept.
 type AdminDeptColumns struct {
-	Id         string // 部门ID
-	ParentId   string // 上级部门ID
-	Name       string // 部门名称
-	Sort       string // 排序
-	Status     string // 状态:0禁用,1启用
-	Remark     string // 备注
-	CreateBy   string // 创建人
-	CreateTime string // 创建时间
-	UpdateTime string // 更新时间
+	Id            string
+	ParentId      string
+	DeptType      string
+	RegionCode    string
+	Name          string
+	Sort          string
+	Status        string
+	ContactPerson string
+	ContactPhone  string
+	LogoUrl       string
+	Description   string
+	Remark        string
+	CreateBy      string
+	CreateTime    string
+	UpdateTime    string
 }
 
-// adminDeptColumns holds the columns for the table xy_admin_dept.
 var adminDeptColumns = AdminDeptColumns{
-	Id:         "id",
-	ParentId:   "parent_id",
-	Name:       "name",
-	Sort:       "sort",
-	Status:     "status",
-	Remark:     "remark",
-	CreateBy:   "create_by",
-	CreateTime: "create_time",
-	UpdateTime: "update_time",
+	Id:            "id",
+	ParentId:      "parent_id",
+	DeptType:      "dept_type",
+	RegionCode:    "region_code",
+	Name:          "name",
+	Sort:          "sort",
+	Status:        "status",
+	ContactPerson: "contact_person",
+	ContactPhone:  "contact_phone",
+	LogoUrl:       "logo_url",
+	Description:   "description",
+	Remark:        "remark",
+	CreateBy:      "create_by",
+	CreateTime:    "create_time",
+	UpdateTime:    "update_time",
 }
+
+
 
 // NewAdminDeptDao creates and returns a new DAO object for table data access.
 func NewAdminDeptDao(handlers ...gdb.ModelHandler) *AdminDeptDao {
