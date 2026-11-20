@@ -13,6 +13,8 @@ type Child struct {
 	ClassDeptId   uint64     `json:"classDeptId"   orm:"class_dept_id"  description:"所属班级部门ID"`
 	SchoolDeptId  uint64     `json:"schoolDeptId"  orm:"school_dept_id" description:"所属学校部门ID"`
 	ChildNo       string     `json:"childNo"       orm:"child_no"       description:"幼儿编号"`
+	Username      string     `json:"username"      orm:"username"       description:"登录用户名"`
+	PasswordHash  string     `json:"passwordHash"  orm:"password_hash"  description:"BCrypt密码哈希"`
 	FullName      string     `json:"fullName"      orm:"full_name"      description:"姓名"`
 	Nickname      string     `json:"nickname"      orm:"nickname"       description:"昵称"`
 	Gender        int        `json:"gender"        orm:"gender"         description:"性别:0未知,1男,2女"`

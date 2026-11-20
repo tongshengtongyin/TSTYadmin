@@ -7,22 +7,35 @@ import (
 	"xygo/internal/service"
 )
 
-func (c *ControllerV1) SendCode(ctx context.Context, req *api.SendCodeReq) (res *api.SendCodeRes, err error) {
-	err = service.AppAuth().SendCode(ctx, req.Phone)
-	if err != nil {
-		return nil, err
-	}
-	return &api.SendCodeRes{Success: true}, nil
+func (c *ControllerV1) ChildLoginByPassword(ctx context.Context, req *api.ChildLoginPasswordReq) (res *api.ChildLoginPasswordRes, err error) {
+	return service.AppAuth().ChildLoginByPassword(ctx, req.Username, req.Password, req.DeviceId, req.DeviceType)
 }
 
-func (c *ControllerV1) LoginByCode(ctx context.Context, req *api.LoginByCodeReq) (res *api.LoginRes, err error) {
-	return service.AppAuth().LoginByCode(ctx, req.Phone, req.Code)
+func (c *ControllerV1) ParentLogin(ctx context.Context, req *api.ParentLoginReq) (res *api.ParentLoginRes, err error) {
+	return service.AppAuth().ParentLogin(ctx, req.Password)
 }
 
-func (c *ControllerV1) LoginByPassword(ctx context.Context, req *api.LoginByPasswordReq) (res *api.LoginRes, err error) {
-	return service.AppAuth().LoginByPassword(ctx, req.Phone, req.Password)
+func (c *ControllerV1) RefreshToken(ctx context.Context, req *api.RefreshTokenReq) (res *api.RefreshTokenRes, err error) {
+	return service.AppAuth().RefreshToken(ctx, req.RefreshToken, req.DeviceId)
 }
 
-func (c *ControllerV1) Refresh(ctx context.Context, req *api.RefreshReq) (res *api.RefreshRes, err error) {
-	return service.AppAuth().Refresh(ctx, req.RefreshToken)
+func (c *ControllerV1) Logout(ctx context.Context, req *api.LogoutReq) (res *api.LogoutRes, err error) {
+	return service.AppAuth().Logout(ctx, req.DeviceId)
+}
+
+func (c *ControllerV1) VerifyToken(ctx context.Context, req *api.VerifyTokenReq) (res *api.VerifyTokenRes, err error) {
+	return service.AppAuth().VerifyToken(ctx)
+}
+
+func (c *ControllerV1) ChangePassword(ctx context.Context, req *api.ChangePasswordReq) (res *api.ChangePasswordRes, err error) {
+	return service.AppAuth().ChangePassword(ctx, req.OldPassword, req.NewPassword, req.ConfirmPassword)
+}
+
+func (c *ControllerV1) ParentChangePassword(ctx context.Context, req *api.ParentChangePasswordReq) (res *api.ParentChangePasswordRes, err error) {
+	return service.AppAuth().ParentChangePassword(ctx, req.OldPassword, req.NewPassword, req.ConfirmPassword)
+}
+
+func (c *ControllerV1) AccountStatus(ctx context.Context, req *api.AccountStatusReq) (res *api.AccountStatusRes, err error) {
+	deviceId := ""
+	return service.AppAuth().GetAccountStatus(ctx, deviceId)
 }

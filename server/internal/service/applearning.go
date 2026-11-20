@@ -8,12 +8,12 @@ import (
 
 type (
 	IAppLearning interface {
-		GetUnits(ctx context.Context) ([]api.LearningUnitItem, error)
-		GetLevels(ctx context.Context, unitId uint64) ([]api.LearningLevelItem, error)
-		GetLessons(ctx context.Context, levelId uint64) ([]api.LearningLessonItem, error)
-		SubmitResult(ctx context.Context, req *api.SubmitLearningReq) error
-		GetReport(ctx context.Context, childId uint64) (*api.LearningReportRes, error)
-		GetProgress(ctx context.Context, childId uint64) (*api.LearningProgressRes, error)
+		GetLevelContent(ctx context.Context, levelId uint64) (*api.LevelContentRes, error)
+		GetUnitProgress(ctx context.Context, unitId uint64) (*api.UnitProgressRes, error)
+		SubmitEvaluation(ctx context.Context, req *api.SubmitEvaluationReq) (*api.SubmitEvaluationRes, error)
+		RecordDuration(ctx context.Context, activityType string, duration int) (*api.RecordDurationRes, error)
+		GetIseAuth(ctx context.Context) (*api.IseAuthRes, error)
+		GetTtsAuth(ctx context.Context) (*api.TtsAuthRes, error)
 	}
 )
 

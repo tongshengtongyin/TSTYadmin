@@ -4,25 +4,21 @@ import (
 	"strings"
 
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
+	"github.com/gogf/gf/v2/util/gconv"
 
 	"xygo/internal/consts"
-	"xygo/internal/dao"
 	"xygo/internal/library/contexts"
-	"xygo/internal/model/entity"
+	"xygo/internal/logic/appauth"
 )
 
-const appTokenPrefix = "xygo:app:token:"
-
 var appAuthWhitelist = []string{
-	"/app/auth/send-code",
-	"/app/auth/login",
-	"/app/auth/login-password",
-	"/app/auth/refresh",
+	"/api/v1/auth/child/login-password",
+	"/api/v1/auth/parent/login",
+	"/api/v1/auth/refresh",
+	"/api/v1/admin/ip-blacklist",
 }
 
-// AppAuth APP端独立认证中间件
 func AppAuth(r *ghttp.Request) {
 	path := r.URL.Path
 	for _, p := range appAuthWhitelist {
@@ -46,38 +42,26 @@ func AppAuth(r *ghttp.Request) {
 
 	ctx := r.Context()
 
-	userIdStr, err := g.Redis().Get(ctx, appTokenPrefix+tokenStr)
-	if err != nil || userIdStr == nil || userIdStr.String() == "" {
+	if appauth.IsTokenBlacklisted(ctx, tokenStr) {
 		r.SetError(gerror.NewCode(consts.CodeNotAuthorized, "认证令牌无效或已过期"))
 		return
 	}
 
-	userId := userIdStr.Uint64()
-
-	var parent *entity.Parent
-	if err := dao.Parent.Ctx(ctx).Where("user_id", userId).Scan(&parent); err != nil {
-		r.SetError(gerror.NewCode(consts.CodeNotAuthorized, "用户信息查询失败"))
+	claims, err := appauth.ParseAppToken(ctx, tokenStr)
+	if err != nil {
+		r.SetError(gerror.NewCode(consts.CodeNotAuthorized, "认证令牌无效或已过期"))
 		return
 	}
 
-	if parent == nil {
-		var child *entity.Child
-		if err := dao.Child.Ctx(ctx).Where("user_id", userId).Scan(&child); err != nil {
-			r.SetError(gerror.NewCode(consts.CodeNotAuthorized, "用户信息查询失败"))
-			return
-		}
-		if child == nil {
-			r.SetError(gerror.NewCode(consts.CodeNotAuthorized, "用户不存在"))
-			return
-		}
-
+	userId := gconv.Uint64(claims.UserId)
+	if claims.UserType == "child" {
 		contexts.SetData(ctx, "appUserType", "child")
-		contexts.SetData(ctx, "appUserId", child.Id)
-		contexts.SetData(ctx, "appChildId", child.Id)
-	} else {
+		contexts.SetData(ctx, "appUserId", userId)
+		contexts.SetData(ctx, "appChildId", userId)
+	} else if claims.UserType == "parent" {
 		contexts.SetData(ctx, "appUserType", "parent")
-		contexts.SetData(ctx, "appUserId", parent.Id)
-		contexts.SetData(ctx, "appParentId", parent.Id)
+		contexts.SetData(ctx, "appUserId", userId)
+		contexts.SetData(ctx, "appParentId", userId)
 	}
 
 	contexts.SetData(ctx, "appToken", tokenStr)

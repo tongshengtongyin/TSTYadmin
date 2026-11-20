@@ -8,8 +8,8 @@ import (
 
 type (
 	IAppParent interface {
-		BindChild(ctx context.Context, childId uint64, relationship string) error
-		GetInfo(ctx context.Context) (*api.ParentInfoRes, error)
+		GetReportOverview(ctx context.Context, period string) (*api.ReportOverviewRes, error)
+		GetParentProfile(ctx context.Context) (*api.ParentProfileRes, error)
 	}
 )
 

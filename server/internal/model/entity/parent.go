@@ -11,6 +11,7 @@ type Parent struct {
 	ChildId       uint64 `json:"childId"       orm:"child_id"       description:"关联幼儿ID"`
 	FullName      string `json:"fullName"      orm:"full_name"      description:"姓名"`
 	Phone         string `json:"phone"         orm:"phone"          description:"手机号"`
+	PasswordHash  string `json:"passwordHash"  orm:"password_hash"  description:"BCrypt密码哈希"`
 	Relationship  string `json:"relationship"  orm:"relationship"   description:"与幼儿关系"`
 	AuditStatus   int    `json:"auditStatus"   orm:"audit_status"   description:"审核状态:0待审核,1已通过,2已拒绝"`
 	Status        int    `json:"status"        orm:"status"         description:"状态:0禁用,1启用"`

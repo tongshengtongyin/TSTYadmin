@@ -3,6 +3,7 @@ package applearning
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -14,9 +15,8 @@ import (
 	"xygo/internal/model/entity"
 	"xygo/internal/service"
 	"xygo/utility"
+	"xygo/utility/xunfei"
 )
-
-const submitNoncePrefix = "xygo:app:nonce:"
 
 type sAppLearning struct{}
 
@@ -28,225 +28,349 @@ func New() *sAppLearning {
 	return &sAppLearning{}
 }
 
-func (s *sAppLearning) GetUnits(ctx context.Context) ([]api.LearningUnitItem, error) {
-	var units []*entity.LearningUnit
-	err := dao.LearningUnit.Ctx(ctx).
-		Where("status", 1).
-		OrderAsc("sequence_number").
-		Scan(&units)
-	if err != nil {
-		return nil, err
-	}
-
-	list := make([]api.LearningUnitItem, 0, len(units))
-	for _, u := range units {
-		list = append(list, api.LearningUnitItem{
-			Id:              u.Id,
-			Name:            u.UnitName,
-			SequenceNumber:  u.SequenceNumber,
-			DifficultyLevel: u.DifficultyLevel,
-			Status:          u.Status,
-		})
-	}
-	return list, nil
-}
-
-func (s *sAppLearning) GetLevels(ctx context.Context, unitId uint64) ([]api.LearningLevelItem, error) {
-	if unitId == 0 {
-		return nil, gerror.NewCode(consts.CodeInvalidParam, "单元ID不能为空")
-	}
-
-	var levels []*entity.LearningLevel
-	err := dao.LearningLevel.Ctx(ctx).
-		Where("unit_id", unitId).
-		Where("status", 1).
-		OrderAsc("sequence_number").
-		Scan(&levels)
-	if err != nil {
-		return nil, err
-	}
-
-	list := make([]api.LearningLevelItem, 0, len(levels))
-	for _, l := range levels {
-		list = append(list, api.LearningLevelItem{
-			Id:             l.Id,
-			UnitId:         l.UnitId,
-			Name:           l.LevelName,
-			SequenceNumber: l.SequenceNumber,
-			MinScoreToPass: l.MinScoreToPass,
-			Status:         l.Status,
-		})
-	}
-	return list, nil
-}
-
-func (s *sAppLearning) GetLessons(ctx context.Context, levelId uint64) ([]api.LearningLessonItem, error) {
-	if levelId == 0 {
-		return nil, gerror.NewCode(consts.CodeInvalidParam, "关卡ID不能为空")
-	}
-
-	var lessons []*entity.LearningLesson
-	err := dao.LearningLesson.Ctx(ctx).
-		Where("level_id", levelId).
-		Where("status", 1).
-		Scan(&lessons)
-	if err != nil {
-		return nil, err
-	}
-
-	list := make([]api.LearningLessonItem, 0, len(lessons))
-	for _, l := range lessons {
-		list = append(list, api.LearningLessonItem{
-			Id:       l.Id,
-			LevelId:  l.LevelId,
-			Name:     l.ContentValue,
-			Tone:     l.Tone,
-			Status:   l.Status,
-			AudioUrl: l.AudioUrl,
-		})
-	}
-	return list, nil
-}
-
-func (s *sAppLearning) SubmitResult(ctx context.Context, req *api.SubmitLearningReq) error {
+func getChildId(ctx context.Context) uint64 {
 	childId := contexts.GetDataUint64(ctx, "appChildId")
-	if childId == 0 {
-		parentId := contexts.GetDataUint64(ctx, "appParentId")
-		if parentId > 0 {
-			var parent *entity.Parent
-			_ = dao.Parent.Ctx(ctx).Where("id", parentId).Scan(&parent)
-			if parent != nil {
-				childId = parent.ChildId
-			}
+	if childId > 0 {
+		return childId
+	}
+	parentId := contexts.GetDataUint64(ctx, "appParentId")
+	if parentId > 0 {
+		var parent *entity.Parent
+		_ = dao.Parent.Ctx(ctx).Where("id", parentId).Scan(&parent)
+		if parent != nil {
+			return parent.ChildId
 		}
 	}
+	return 0
+}
 
+func (s *sAppLearning) GetLevelContent(ctx context.Context, levelId uint64) (*api.LevelContentRes, error) {
+	childId := getChildId(ctx)
 	if childId == 0 {
-		return gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
-	}
-
-	if req.Nonce != "" {
-		exists, _ := g.Redis().Get(ctx, submitNoncePrefix+req.Nonce)
-		if exists != nil && exists.String() != "" {
-			return gerror.NewCode(consts.CodeBusinessError, "请勿重复提交")
-		}
-		_ = g.Redis().SetEX(ctx, submitNoncePrefix+req.Nonce, "1", int64(600))
-	}
-
-	var lesson *entity.LearningLesson
-	if err := dao.LearningLesson.Ctx(ctx).Where("id", req.LessonId).Scan(&lesson); err != nil {
-		return err
-	}
-	if lesson == nil {
-		return gerror.NewCode(consts.CodeDataNotFound, "课次不存在")
+		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
 	}
 
 	var level *entity.LearningLevel
-	_ = dao.LearningLevel.Ctx(ctx).Where("id", lesson.LevelId).Scan(&level)
-
-	now := utility.NowUnix()
-	progressData := g.Map{
-		"child_id":         childId,
-		"lesson_id":        req.LessonId,
-		"level_id":         lesson.LevelId,
-		"unit_id":          level.UnitId,
-		"score":            req.Score,
-		"accuracy_score":   req.AccuracyScore,
-		"fluency_score":    req.FluencyScore,
-		"tone_score":       req.ToneScore,
-		"phone_score":      req.PhoneScore,
-		"integrity_score":  req.IntegrityScore,
-		"stars":            req.Stars,
-		"is_passed":        req.IsPassed,
-		"is_rejected":      0,
-		"duration_seconds": req.DurationSeconds,
-		"completed":        1,
-		"completed_time":   now,
-		"create_time":      now,
-	}
-
-	_, err := dao.LearningProgress.Ctx(ctx).Data(progressData).Insert()
+	err := dao.LearningLevel.Ctx(ctx).Where("id", levelId).Where("status", 1).Scan(&level)
 	if err != nil {
-		return err
+		return nil, err
+	}
+	if level == nil {
+		return nil, gerror.NewCode(consts.CodeLevelNotFound, "关卡不存在")
 	}
 
-	s.updateLevelStatus(ctx, childId, lesson.LevelId, req.Score, req.Stars, req.IsPassed, level.MinScoreToPass)
-	s.updateLearningStats(ctx, childId, req.Score, req.Stars, req.DurationSeconds, level.UnitId, lesson.LevelId)
+	var status *entity.ChildLevelStatus
+	_ = dao.ChildLevelStatus.Ctx(ctx).Where("child_id", childId).Where("level_id", levelId).Scan(&status)
+	if status == nil || status.Status == "locked" {
+		return nil, gerror.NewCode(consts.CodeLevelLocked, "关卡未解锁")
+	}
 
-	return nil
+	var unit *entity.LearningUnit
+	_ = dao.LearningUnit.Ctx(ctx).Where("id", level.UnitId).Scan(&unit)
+
+	var lesson *entity.LearningLesson
+	_ = dao.LearningLesson.Ctx(ctx).Where("level_id", levelId).Where("status", 1).Scan(&lesson)
+
+	res := &api.LevelContentRes{
+		LevelId:          level.Id,
+		LevelName:        level.LevelName,
+		UnitId:           level.UnitId,
+		MinScoreToPass:   level.MinScoreToPass,
+		TimeLimitSeconds: level.TimeLimitSeconds,
+	}
+	if unit != nil {
+		res.UnitName = unit.UnitName
+	}
+	if lesson != nil {
+		res.ContentType = lesson.ContentType
+		res.ContentValue = lesson.ContentValue
+		res.PinyinText = lesson.Pinyin
+		res.ExampleWord = lesson.ExampleWord
+		res.ExampleSentence = lesson.ExampleSentence
+		res.Tips = lesson.Tips
+	}
+	return res, nil
 }
 
-func (s *sAppLearning) updateLevelStatus(ctx context.Context, childId, levelId uint64, score, stars, isPassed, minScoreToPass int) {
-	var existing *entity.ChildLevelStatus
-	_ = dao.ChildLevelStatus.Ctx(ctx).
-		Where("child_id", childId).
-		Where("level_id", levelId).
-		Scan(&existing)
+func (s *sAppLearning) GetUnitProgress(ctx context.Context, unitId uint64) (*api.UnitProgressRes, error) {
+	childId := getChildId(ctx)
+	if childId == 0 {
+		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
+	}
+
+	var unit *entity.LearningUnit
+	err := dao.LearningUnit.Ctx(ctx).Where("id", unitId).Where("status", 1).Scan(&unit)
+	if err != nil {
+		return nil, err
+	}
+	if unit == nil {
+		return nil, gerror.NewCode(consts.CodeUnitNotFound, "单元不存在")
+	}
+
+	var levels []*entity.LearningLevel
+	_ = dao.LearningLevel.Ctx(ctx).Where("unit_id", unitId).Where("status", 1).OrderAsc("sequence_number").Scan(&levels)
+
+	var statuses []*entity.ChildLevelStatus
+	_ = dao.ChildLevelStatus.Ctx(ctx).Where("child_id", childId).Scan(&statuses)
+	statusMap := make(map[uint64]*entity.ChildLevelStatus)
+	for _, st := range statuses {
+		statusMap[st.LevelId] = st
+	}
+
+	var levelItems []api.LevelProgressItem
+	completedCount := 0
+	totalStars := 0
+	var scoreSum float64
+	scoreCount := 0
+
+	for i, lv := range levels {
+		st := statusMap[lv.Id]
+		var statusStr string
+		var bestScore, stars, attempts int
+		var completedAt int64
+
+		if st != nil {
+			statusStr = st.Status
+			bestScore = st.BestScore
+			stars = st.BestStars
+			attempts = st.AttemptCount
+			if st.FirstCompletedTime > 0 {
+				completedAt = int64(st.FirstCompletedTime)
+			}
+		} else {
+			if i == 0 {
+				statusStr = "unlocked"
+			} else {
+				statusStr = "locked"
+			}
+		}
+
+		if statusStr == "completed" || statusStr == "perfect" {
+			completedCount++
+			totalStars += stars
+			scoreSum += float64(bestScore)
+			scoreCount++
+		}
+
+		levelItems = append(levelItems, api.LevelProgressItem{
+			LevelId:     lv.Id,
+			LevelName:   lv.LevelName,
+			Status:      statusStr,
+			BestScore:   bestScore,
+			Stars:       stars,
+			Attempts:    attempts,
+			CompletedAt: completedAt,
+		})
+	}
+
+	var avgScore float64
+	if scoreCount > 0 {
+		avgScore = scoreSum / float64(scoreCount)
+	}
+	completionRate := 0.0
+	if len(levels) > 0 {
+		completionRate = float64(completedCount) / float64(len(levels))
+	}
+
+	return &api.UnitProgressRes{
+		UnitId:          unit.Id,
+		UnitName:        unit.UnitName,
+		UnitType:        unit.UnitType,
+		TotalLevels:     len(levels),
+		CompletedLevels: completedCount,
+		CompletionRate:  completionRate,
+		AvgScore:        avgScore,
+		TotalStars:      totalStars,
+		Levels:          levelItems,
+	}, nil
+}
+
+func (s *sAppLearning) SubmitEvaluation(ctx context.Context, req *api.SubmitEvaluationReq) (*api.SubmitEvaluationRes, error) {
+	childId := getChildId(ctx)
+	if childId == 0 {
+		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
+	}
+
+	var level *entity.LearningLevel
+	err := dao.LearningLevel.Ctx(ctx).Where("id", req.LevelId).Where("status", 1).Scan(&level)
+	if err != nil {
+		return nil, err
+	}
+	if level == nil {
+		return nil, gerror.NewCode(consts.CodeLevelNotFound, "关卡不存在")
+	}
+
+	var status *entity.ChildLevelStatus
+	_ = dao.ChildLevelStatus.Ctx(ctx).Where("child_id", childId).Where("level_id", req.LevelId).Scan(&status)
+	if status == nil || status.Status == "locked" {
+		return nil, gerror.NewCode(consts.CodeLevelLocked, "关卡未解锁")
+	}
+
+	stars := calculateStars(req.Score)
+	passed := isPassed(req.Score, level.MinScoreToPass)
+	newStatus := determineNewStatus("", req.Score)
+	if status != nil {
+		newStatus = determineNewStatus(status.Status, req.Score)
+	}
 
 	now := utility.NowUnix()
-
-	if existing == nil {
-		status := "locked"
-		if isPassed == 1 {
-			status = "completed"
-		} else if score >= minScoreToPass {
-			status = "completed"
-		} else {
-			status = "in_progress"
-		}
-
-		data := g.Map{
-			"child_id":            childId,
-			"level_id":            levelId,
-			"status":              status,
-			"best_score":          score,
-			"best_stars":          stars,
-			"attempt_count":       1,
-			"first_completed_time": now,
-			"last_played_time":    now,
-			"update_time":         now,
-		}
-		_, _ = dao.ChildLevelStatus.Ctx(ctx).Data(data).Insert()
-	} else {
-		bestScore := existing.BestScore
-		if score > bestScore {
-			bestScore = score
-		}
-		bestStars := existing.BestStars
-		if stars > bestStars {
-			bestStars = stars
-		}
-
-		status := existing.Status
-		if isPassed == 1 || score >= minScoreToPass {
-			status = "completed"
-		} else if status == "locked" {
-			status = "in_progress"
-		}
-
-		_, _ = dao.ChildLevelStatus.Ctx(ctx).
-			Data(g.Map{
-				"status":           status,
-				"best_score":       bestScore,
-				"best_stars":       bestStars,
-				"attempt_count":    existing.AttemptCount + 1,
-				"last_played_time": now,
-				"update_time":      now,
-			}).
-			Where("id", existing.Id).
-			Update()
+	isPassedVal := 0
+	if passed {
+		isPassedVal = 1
 	}
+	isRejectedVal := 0
+	if req.IsRejected {
+		isRejectedVal = 1
+	}
+
+	var nextLevelId uint64
+	nextLevelUnlocked := false
+
+	err = g.DB().Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+		progressData := g.Map{
+			"child_id":         childId,
+			"lesson_id":        req.LessonId,
+			"level_id":         req.LevelId,
+			"unit_id":          level.UnitId,
+			"score":            req.Score,
+			"accuracy_score":   req.AccuracyScore,
+			"fluency_score":    req.FluencyScore,
+			"tone_score":       req.ToneScore,
+			"phone_score":      req.PhoneScore,
+			"integrity_score":  req.IntegrityScore,
+			"stars":            stars,
+			"is_passed":        isPassedVal,
+			"is_rejected":      isRejectedVal,
+			"except_info":      req.ExceptInfo,
+			"duration_seconds": req.Duration,
+			"completed":        1,
+			"completed_time":   now,
+			"create_time":      now,
+		}
+		_, err := tx.Model(dao.LearningProgress.Table()).Ctx(ctx).Data(progressData).Insert()
+		if err != nil {
+			return err
+		}
+
+		bestScore := req.Score
+		bestStars := stars
+		attempts := 1
+		if status != nil {
+			if status.BestScore > bestScore {
+				bestScore = status.BestScore
+			}
+			if status.BestStars > bestStars {
+				bestStars = status.BestStars
+			}
+			attempts = status.AttemptCount + 1
+			_, err = tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
+				Data(g.Map{
+					"status":           newStatus,
+					"best_score":       bestScore,
+					"best_stars":       bestStars,
+					"attempt_count":    attempts,
+					"last_played_time": now,
+					"update_time":      now,
+				}).
+				Where("id", status.Id).
+				Update()
+		} else {
+			firstCompletedTime := 0
+			if passed {
+				firstCompletedTime = int(now)
+			}
+			_, err = tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
+				Data(g.Map{
+					"child_id":             childId,
+					"level_id":             req.LevelId,
+					"status":               newStatus,
+					"best_score":           bestScore,
+					"best_stars":           bestStars,
+					"attempt_count":        attempts,
+					"first_completed_time": firstCompletedTime,
+					"last_played_time":     now,
+					"update_time":          now,
+				}).
+				Insert()
+		}
+		if err != nil {
+			return err
+		}
+
+		if passed {
+			var nextLevel *entity.LearningLevel
+			_ = tx.Model(dao.LearningLevel.Table()).Ctx(ctx).
+				Where("unit_id", level.UnitId).
+				Where("sequence_number", level.SequenceNumber+1).
+				Where("status", 1).
+				Scan(&nextLevel)
+			if nextLevel != nil {
+				nextLevelId = nextLevel.Id
+				var nextStatus *entity.ChildLevelStatus
+				_ = tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
+					Where("child_id", childId).
+					Where("level_id", nextLevel.Id).
+					Scan(&nextStatus)
+				if nextStatus == nil {
+					_, _ = tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
+						Data(g.Map{
+							"child_id":         childId,
+							"level_id":         nextLevel.Id,
+							"status":           "unlocked",
+							"best_score":       0,
+							"best_stars":       0,
+							"attempt_count":    0,
+							"last_played_time": now,
+							"update_time":      now,
+						}).
+						Insert()
+					nextLevelUnlocked = true
+				} else if nextStatus.Status == "locked" {
+					_, _ = tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
+						Data(g.Map{"status": "unlocked", "update_time": now}).
+						Where("id", nextStatus.Id).
+						Update()
+					nextLevelUnlocked = true
+				}
+			}
+		}
+
+		s.updateLearningStatsTx(ctx, tx, childId, req.Score, stars, req.Duration, level.UnitId)
+		s.recordDailyLearningTimeTx(ctx, tx, childId, req.Duration)
+
+		return nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	attempts := 1
+	if status != nil {
+		attempts = status.AttemptCount + 1
+	}
+
+	return &api.SubmitEvaluationRes{
+		LevelId:           req.LevelId,
+		Score:             req.Score,
+		Stars:             stars,
+		IsPassed:          passed,
+		Attempts:          attempts,
+		CompletedAt:       now,
+		NextLevelUnlocked: nextLevelUnlocked,
+		NextLevelId:       nextLevelId,
+	}, nil
 }
 
-func (s *sAppLearning) updateLearningStats(ctx context.Context, childId uint64, score, stars, durationSeconds int, unitId, levelId uint64) {
+func (s *sAppLearning) updateLearningStatsTx(ctx context.Context, tx gdb.TX, childId uint64, score, stars, durationSeconds int, unitId uint64) {
 	var stats *entity.ChildLearningStats
-	_ = dao.ChildLearningStats.Ctx(ctx).Where("child_id", childId).Scan(&stats)
+	_ = tx.Model(dao.ChildLearningStats.Table()).Ctx(ctx).Where("child_id", childId).Scan(&stats)
 
 	now := utility.NowUnix()
 	today := gtime.Now().Format("Y-m-d")
 
 	if stats == nil {
-		data := g.Map{
+		_, _ = tx.Model(dao.ChildLearningStats.Table()).Ctx(ctx).Data(g.Map{
 			"child_id":                childId,
 			"total_lessons":           1,
 			"total_stars":             stars,
@@ -258,8 +382,7 @@ func (s *sAppLearning) updateLearningStats(ctx context.Context, childId uint64, 
 			"total_levels_completed":  0,
 			"total_units_completed":   0,
 			"update_time":             now,
-		}
-		_, _ = dao.ChildLearningStats.Ctx(ctx).Data(data).Insert()
+		}).Insert()
 		return
 	}
 
@@ -287,18 +410,20 @@ func (s *sAppLearning) updateLearningStats(ctx context.Context, childId uint64, 
 		}
 	}
 
-	levelCompletedCount, _ := dao.ChildLevelStatus.Ctx(ctx).
+	levelCompletedCount, _ := tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
 		Where("child_id", childId).
 		Where("status", "completed").
+		WhereOr("status", "perfect").
 		Count()
 
-	unitCompletedCount, _ := dao.ChildLevelStatus.Ctx(ctx).
+	unitCompletedCount, _ := tx.Model(dao.ChildLevelStatus.Table()).Ctx(ctx).
 		Where("child_id", childId).
 		Where("status", "completed").
-		Fields("DISTINCT level_id").
+		WhereOr("status", "perfect").
+		Fields("DISTINCT unit_id").
 		Count()
 
-	_, _ = dao.ChildLearningStats.Ctx(ctx).
+	_, _ = tx.Model(dao.ChildLearningStats.Table()).Ctx(ctx).
 		Data(g.Map{
 			"total_lessons":           totalLessons,
 			"total_stars":             totalStars,
@@ -315,90 +440,43 @@ func (s *sAppLearning) updateLearningStats(ctx context.Context, childId uint64, 
 		Update()
 }
 
-func (s *sAppLearning) GetReport(ctx context.Context, childId uint64) (*api.LearningReportRes, error) {
-	if childId == 0 {
-		childId = contexts.GetDataUint64(ctx, "appChildId")
-	}
-	if childId == 0 {
-		parentId := contexts.GetDataUint64(ctx, "appParentId")
-		if parentId > 0 {
-			var parent *entity.Parent
-			_ = dao.Parent.Ctx(ctx).Where("id", parentId).Scan(&parent)
-			if parent != nil {
-				childId = parent.ChildId
-			}
-		}
-	}
-	if childId == 0 {
-		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
-	}
+func (s *sAppLearning) recordDailyLearningTimeTx(ctx context.Context, tx gdb.TX, childId uint64, durationSeconds int) {
+	today := gtime.Now().Format("Y-m-d")
+	now := utility.NowUnix()
 
-	var stats *entity.ChildLearningStats
-	_ = dao.ChildLearningStats.Ctx(ctx).Where("child_id", childId).Scan(&stats)
-
-	if stats == nil {
-		return &api.LearningReportRes{
-			TotalLessons:         0,
-			TotalStars:           0,
-			AvgScore:             0,
-			TotalMinutes:         0,
-			ConsecutiveDays:      0,
-			TotalLevelsCompleted: 0,
-			TotalUnitsCompleted:  0,
-		}, nil
-	}
-
-	return &api.LearningReportRes{
-		TotalLessons:         stats.TotalLessons,
-		TotalStars:           stats.TotalStars,
-		AvgScore:             int(stats.AvgScore),
-		TotalMinutes:         stats.TotalMinutes,
-		ConsecutiveDays:      stats.ConsecutiveDays,
-		TotalLevelsCompleted: stats.TotalLevelsCompleted,
-		TotalUnitsCompleted:  stats.TotalUnitsCompleted,
-	}, nil
-}
-
-func (s *sAppLearning) GetProgress(ctx context.Context, childId uint64) (*api.LearningProgressRes, error) {
-	if childId == 0 {
-		childId = contexts.GetDataUint64(ctx, "appChildId")
-	}
-	if childId == 0 {
-		parentId := contexts.GetDataUint64(ctx, "appParentId")
-		if parentId > 0 {
-			var parent *entity.Parent
-			_ = dao.Parent.Ctx(ctx).Where("id", parentId).Scan(&parent)
-			if parent != nil {
-				childId = parent.ChildId
-			}
-		}
-	}
-	if childId == 0 {
-		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
-	}
-
-	var statuses []*entity.ChildLevelStatus
-	err := dao.ChildLevelStatus.Ctx(ctx).
+	var existing *entity.DailyLearningTime
+	_ = tx.Model(dao.DailyLearningTime.Table()).Ctx(ctx).
 		Where("child_id", childId).
-		Scan(&statuses)
-	if err != nil {
-		return nil, err
-	}
+		Where("record_date", today).
+		Scan(&existing)
 
-	levels := make([]api.LevelProgressItem, 0, len(statuses))
-	for _, st := range statuses {
-		levels = append(levels, api.LevelProgressItem{
-			LevelId:   st.LevelId,
-			Status:    st.Status,
-			BestScore: st.BestScore,
-			BestStars: st.BestStars,
-		})
+	if existing == nil {
+		_, _ = tx.Model(dao.DailyLearningTime.Table()).Ctx(ctx).Data(g.Map{
+			"child_id":      childId,
+			"learn_seconds": durationSeconds,
+			"total_seconds": durationSeconds,
+			"record_date":   today,
+			"create_time":   now,
+			"update_time":   now,
+		}).Insert()
+	} else {
+		_, _ = tx.Model(dao.DailyLearningTime.Table()).Ctx(ctx).
+			Data(g.Map{
+				"learn_seconds": existing.LearnSeconds + durationSeconds,
+				"total_seconds": existing.TotalSeconds + durationSeconds,
+				"update_time":   now,
+			}).
+			Where("id", existing.Id).
+			Update()
 	}
-
-	return &api.LearningProgressRes{Levels: levels}, nil
 }
 
-func (s *sAppLearning) recordDailyLearningTime(ctx context.Context, childId uint64, durationSeconds int) {
+func (s *sAppLearning) RecordDuration(ctx context.Context, activityType string, duration int) (*api.RecordDurationRes, error) {
+	childId := getChildId(ctx)
+	if childId == 0 {
+		return nil, gerror.NewCode(consts.CodeNotAuthorized, "无法确定幼儿身份")
+	}
+
 	today := gtime.Now().Format("Y-m-d")
 	now := utility.NowUnix()
 
@@ -408,23 +486,67 @@ func (s *sAppLearning) recordDailyLearningTime(ctx context.Context, childId uint
 		Where("record_date", today).
 		Scan(&existing)
 
+	var todayTotal int
+
 	if existing == nil {
-		_, _ = dao.DailyLearningTime.Ctx(ctx).Data(g.Map{
+		data := g.Map{
 			"child_id":      childId,
-			"learn_seconds": durationSeconds,
-			"total_seconds": durationSeconds,
+			"total_seconds": duration,
 			"record_date":   today,
 			"create_time":   now,
 			"update_time":   now,
-		}).Insert()
+		}
+		if activityType == "learn" {
+			data["learn_seconds"] = duration
+			data["ai_chat_seconds"] = 0
+		} else {
+			data["learn_seconds"] = 0
+			data["ai_chat_seconds"] = duration
+		}
+		_, _ = dao.DailyLearningTime.Ctx(ctx).Data(data).Insert()
+		todayTotal = duration
 	} else {
-		_, _ = dao.DailyLearningTime.Ctx(ctx).
-			Data(g.Map{
-				"learn_seconds": existing.LearnSeconds + durationSeconds,
-				"total_seconds": existing.TotalSeconds + durationSeconds,
-				"update_time":   now,
-			}).
-			Where("id", existing.Id).
-			Update()
+		data := g.Map{"update_time": now}
+		if activityType == "learn" {
+			data["learn_seconds"] = existing.LearnSeconds + duration
+		} else {
+			data["ai_chat_seconds"] = existing.AiChatSeconds + duration
+		}
+		newTotal := existing.TotalSeconds + duration
+		data["total_seconds"] = newTotal
+		_, _ = dao.DailyLearningTime.Ctx(ctx).Data(data).Where("id", existing.Id).Update()
+		todayTotal = newTotal
 	}
+
+	return &api.RecordDurationRes{
+		Recorded:   true,
+		TodayTotal: todayTotal,
+	}, nil
+}
+
+func (s *sAppLearning) GetIseAuth(ctx context.Context) (*api.IseAuthRes, error) {
+	result, err := xunfei.GenerateIseAuth(ctx)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeExternalServiceError, "语音服务鉴权失败")
+	}
+	return &api.IseAuthRes{
+		Authorization: result.Authorization,
+		Date:          result.Date,
+		Host:          result.Host,
+		AppId:         result.AppId,
+	}, nil
+}
+
+func (s *sAppLearning) GetTtsAuth(ctx context.Context) (*api.TtsAuthRes, error) {
+	result, err := xunfei.GenerateTtsAuth(ctx)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeExternalServiceError, "语音服务鉴权失败")
+	}
+	return &api.TtsAuthRes{
+		Authorization: result.Authorization,
+		Date:          result.Date,
+		Host:          result.Host,
+		AppId:         result.AppId,
+		ServiceType:   result.ServiceType,
+	}, nil
 }

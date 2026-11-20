@@ -172,9 +172,10 @@ var (
 				)
 			})
 
-			// APP端接口（独立认证体系，Redis Token）
-			// 认证相关路由无需 AppAuth，业务路由需 AppAuth + AppRateLimit
-			group.Group("/app", func(apg *ghttp.RouterGroup) {
+			// APP端接口（独立认证体系，JWT Token）
+			// IP黑名单中间件最先执行，然后AppAuth认证，最后限流
+			group.Group("/api/v1", func(apg *ghttp.RouterGroup) {
+				apg.Middleware(middleware.AppIpBlacklist)
 				apg.Middleware(middleware.AppAuth)
 				apg.Middleware(middleware.AppRateLimit)
 				apg.Bind(

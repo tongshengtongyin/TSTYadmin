@@ -8,10 +8,14 @@ import (
 
 type (
 	IAppAuth interface {
-		SendCode(ctx context.Context, phone string) error
-		LoginByCode(ctx context.Context, phone string, code string) (*api.LoginRes, error)
-		LoginByPassword(ctx context.Context, phone string, password string) (*api.LoginRes, error)
-		Refresh(ctx context.Context, refreshToken string) (*api.RefreshRes, error)
+		ChildLoginByPassword(ctx context.Context, username, password, deviceId, deviceType string) (*api.ChildLoginPasswordRes, error)
+		ParentLogin(ctx context.Context, password string) (*api.ParentLoginRes, error)
+		RefreshToken(ctx context.Context, refreshToken, deviceId string) (*api.RefreshTokenRes, error)
+		Logout(ctx context.Context, deviceId string) (*api.LogoutRes, error)
+		VerifyToken(ctx context.Context) (*api.VerifyTokenRes, error)
+		ChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ChangePasswordRes, error)
+		ParentChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ParentChangePasswordRes, error)
+		GetAccountStatus(ctx context.Context, deviceId string) (*api.AccountStatusRes, error)
 	}
 )
 

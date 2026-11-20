@@ -65,6 +65,62 @@ redis:
     address: "127.0.0.1:6379"
     db:      0
 
+# APP端认证配置
+appAuth:
+  tokenPrefix:    "app_token:"     # APP端Token的Redis key前缀
+  refreshPrefix:  "app_refresh:"   # APP端刷新Token的Redis key前缀
+  codePrefix:     "app_code:"      # APP端验证码的Redis key前缀
+  tokenExpire:    7200             # APP端Token有效期（秒），2小时
+  refreshExpire:  604800           # APP端刷新Token有效期（秒），7天
+  codeExpire:     300              # APP端验证码有效期（秒），5分钟
+
+# 短信服务配置
+sms:
+  enabled: false                  # 是否启用短信服务
+  provider: "aliyun"              # 短信服务商：aliyun/tencent
+  accessKey: ""                   # 短信服务AccessKey
+  accessSecret: ""                # 短信服务AccessSecret
+  signName: ""                    # 短信签名
+  templateCode: ""                # 短信模板Code
+
+# AI语音评测服务配置
+aiVoice:
+  enabled: false                  # 是否启用AI语音评测
+  provider: "xfyun"               # 评测服务商：xfyun（讯飞）
+  appId: ""                       # 评测服务AppID
+  apiKey: ""                      # 评测服务API Key
+  apiSecret: ""                   # 评测服务API Secret
+  serverUrl: ""                   # 评测服务地址
+
+# APP后端服务凭证配置（请填入实际值，此文件仅作模板参考）
+appBackend:
+  jwtSecret: "your-app-jwt-secret-change-me"
+  xunfei:
+    appId: ""
+    apiKey: ""
+    apiSecret: ""
+    iseHost: "ise-api.xfyun.cn"
+    isePath: "/v2/open-ise"
+    ttsHost: "cbm01.cn-huabei-1.xf-yun.com"
+    ttsPath: "/v1/private/mcd9m97e6"
+    ttsServiceType: "mcd9m97e6"
+  volcRtc:
+    appId: ""
+    appKey: ""
+    accessKeyId: ""
+    secretKey: ""
+    apiHost: "rtc.volcengineapi.com"
+    tokenExpire: 86400
+    startChatPath: "/api/v1/rtc/voicechat/start"
+    stopChatPath: "/api/v1/rtc/voicechat/stop"
+  volcAsr:
+    appId: ""
+    cluster: "volcengine_streaming_common"
+  volcLlm:
+    endpointId: ""
+  volcTts:
+    appId: ""
+
 # 文件存储配置（驱动和云存储参数在系统设置-对象存储中配置）
 storage:
   local:

@@ -166,10 +166,13 @@ type LearningProgressRes struct {
 }
 
 type LevelProgressItem struct {
-	LevelId    uint64 `json:"levelId"`
-	Status     string `json:"status"`
-	BestScore  int    `json:"bestScore"`
-	BestStars  int    `json:"bestStars"`
+	LevelId     uint64 `json:"levelId"`
+	LevelName   string `json:"levelName"`
+	Status      string `json:"status"`
+	BestScore   int    `json:"bestScore"`
+	Stars       int    `json:"stars"`
+	Attempts    int    `json:"attempts"`
+	CompletedAt int64  `json:"completedAt"`
 }
 
 // ===================== 家长关联幼儿 =====================
@@ -198,26 +201,8 @@ type ParentInfoRes struct {
 }
 
 type ChildBrief struct {
-	ChildId     uint64 `json:"childId"`
-	ChildName   string `json:"childName"`
-	AuditStatus int    `json:"auditStatus"`
-}
-
-// ===================== 获取幼儿档案 =====================
-
-type ChildProfileReq struct {
-	g.Meta   `path:"/app/child/profile" method:"get" tags:"AppChild" summary:"Get child profile"`
-	ChildId  uint64 `json:"childId"`
-}
-
-type ChildProfileRes struct {
-	Id          uint64 `json:"id"`
-	FullName    string `json:"fullName"`
-	Nickname    string `json:"nickname"`
-	Gender      int    `json:"gender"`
-	AvatarUrl   string `json:"avatarUrl"`
-	SchoolName  string `json:"schoolName"`
-	ClassName   string `json:"className"`
+	ChildId       uint64 `json:"childId"`
+	ChildNickname string `json:"childNickname"`
 }
 
 // ===================== 体验模块场景列表 =====================

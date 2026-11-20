@@ -2,13 +2,15 @@ package appauth
 
 import (
 	"context"
-	"crypto/rand"
 	"fmt"
-	"math/big"
+	"time"
 
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/util/gconv"
+	"github.com/golang-jwt/jwt/v5"
+	"golang.org/x/crypto/bcrypt"
 
 	api "xygo/api/app"
 	"xygo/internal/consts"
@@ -17,16 +19,22 @@ import (
 	"xygo/internal/model/entity"
 	"xygo/internal/service"
 	"xygo/utility"
+	"xygo/utility/cache"
 )
 
 const (
-	appTokenPrefix   = "xygo:app:token:"
-	appRefreshPrefix = "xygo:app:refresh:"
-	appCodePrefix    = "xygo:app:code:"
-	appTokenExpire   = int64(7200)
-	appRefreshExpire = int64(604800)
-	appCodeExpire    = int64(300)
+	tokenBlacklistPrefix = "xygo:app:token:blacklist:"
+	accessTokenExpire    = int64(7200)
+	refreshTokenExpire   = int64(604800)
 )
+
+type AppClaims struct {
+	UserId   string `json:"uid"`
+	UserType string `json:"utype"`
+	DeviceId string `json:"did,omitempty"`
+	ClassId  string `json:"cid,omitempty"`
+	jwt.RegisteredClaims
+}
 
 type sAppAuth struct{}
 
@@ -38,140 +46,459 @@ func New() *sAppAuth {
 	return &sAppAuth{}
 }
 
-func (s *sAppAuth) SendCode(ctx context.Context, phone string) error {
-	if len(phone) != 11 {
-		return gerror.NewCode(consts.CodeInvalidParam, "手机号必须为11位数字")
+func getJwtSecret(ctx context.Context) string {
+	val, _ := g.DB().Ctx(ctx).Model("xy_sys_config").Where("config_key", "app_jwt_secret").Value("config_value")
+	if val.IsEmpty() {
+		return ""
+	}
+	return val.String()
+}
+
+func (s *sAppAuth) generateAccessToken(ctx context.Context, userId, userType, classId string) (string, error) {
+	secret := getJwtSecret(ctx)
+	now := time.Now()
+	claims := &AppClaims{
+		UserId:   userId,
+		UserType: userType,
+		ClassId:  classId,
+		RegisteredClaims: jwt.RegisteredClaims{
+			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(accessTokenExpire) * time.Second)),
+		},
+	}
+	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return tok.SignedString([]byte(secret))
+}
+
+func (s *sAppAuth) generateRefreshToken(ctx context.Context, userId, userType, deviceId string) (string, error) {
+	secret := getJwtSecret(ctx)
+	now := time.Now()
+	claims := &AppClaims{
+		UserId:   userId,
+		UserType: userType,
+		DeviceId: deviceId,
+		RegisteredClaims: jwt.RegisteredClaims{
+			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(refreshTokenExpire) * time.Second)),
+		},
+	}
+	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return tok.SignedString([]byte(secret))
+}
+
+func (s *sAppAuth) parseToken(ctx context.Context, token string) (*AppClaims, error) {
+	secret := getJwtSecret(ctx)
+	parsed, err := jwt.ParseWithClaims(token, &AppClaims{}, func(t *jwt.Token) (interface{}, error) {
+		return []byte(secret), nil
+	})
+	if err != nil || !parsed.Valid {
+		return nil, fmt.Errorf("token无效或已过期")
+	}
+	claims, ok := parsed.Claims.(*AppClaims)
+	if !ok {
+		return nil, fmt.Errorf("token格式错误")
+	}
+	return claims, nil
+}
+
+func (s *sAppAuth) addToBlacklist(ctx context.Context, token string, ttlSeconds int64) {
+	fcm := cache.GetFallbackInstance()
+	fcm.Set(ctx, tokenBlacklistPrefix+token, "1", ttlSeconds)
+}
+
+func (s *sAppAuth) isBlacklisted(ctx context.Context, token string) bool {
+	fcm := cache.GetFallbackInstance()
+	return fcm.HasKey(ctx, tokenBlacklistPrefix+token)
+}
+
+func (s *sAppAuth) ChildLoginByPassword(ctx context.Context, username, password, deviceId, deviceType string) (*api.ChildLoginPasswordRes, error) {
+	locked, reason := checkLoginLock(ctx, username)
+	if locked {
+		return nil, gerror.NewCode(consts.CodeLoginLocked, reason)
 	}
 
-	code := generateCode()
-	err := g.Redis().SetEX(ctx, appCodePrefix+phone, code, appCodeExpire)
+	var child *entity.Child
+	err := dao.Child.Ctx(ctx).Where("username", username).Scan(&child)
 	if err != nil {
-		return gerror.NewCode(consts.CodeServerError, "验证码发送失败")
-	}
-
-	g.Log().Infof(ctx, "[APP] 验证码已发送: phone=%s, code=%s", phone, code)
-	return nil
-}
-
-func (s *sAppAuth) LoginByCode(ctx context.Context, phone string, code string) (*api.LoginRes, error) {
-	if len(phone) != 11 {
-		return nil, gerror.NewCode(consts.CodeInvalidParam, "手机号必须为11位数字")
-	}
-
-	savedCode, err := g.Redis().Get(ctx, appCodePrefix+phone)
-	if err != nil || savedCode == nil || savedCode.String() == "" {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "验证码已过期，请重新获取")
-	}
-
-	if savedCode.String() != code {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "验证码错误")
-	}
-
-	_, _ = g.Redis().Del(ctx, appCodePrefix+phone)
-
-	var parent *entity.Parent
-	if err := dao.Parent.Ctx(ctx).Where("phone", phone).Scan(&parent); err != nil {
 		return nil, err
 	}
+	if child == nil {
+		return nil, gerror.NewCode(consts.CodeUserNotExist, "用户名不存在")
+	}
+	if child.Status != 1 {
+		return nil, gerror.NewCode(consts.CodeAccountDisabled, "账号已被禁用")
+	}
 
+	if !checkPassword(password, child.PasswordHash) {
+		recordLoginFailure(ctx, username)
+		return nil, gerror.NewCode(consts.CodeLoginFailed, "用户名或密码错误")
+	}
+
+	clearLoginFailure(ctx, username)
+
+	isFirstLogin := true
+	var existingDevices []entity.DeviceLogin
+	_ = dao.DeviceLogin.Ctx(ctx).Where("user_id", child.Id).Where("user_type", "child").Scan(&existingDevices)
+	if len(existingDevices) > 0 {
+		isFirstLogin = false
+	}
+
+	hasParentBound := false
+	parentCount, _ := dao.Parent.Ctx(ctx).Where("child_id", child.Id).Where("status", 1).Count()
+	if parentCount > 0 {
+		hasParentBound = true
+	}
+
+	accessToken, err := s.generateAccessToken(ctx, gconv.String(child.Id), "child", "")
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeServerError, "生成Token失败")
+	}
+	refreshToken, err := s.generateRefreshToken(ctx, gconv.String(child.Id), "child", deviceId)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeServerError, "生成Token失败")
+	}
+
+	s.saveDeviceLogin(ctx, gconv.String(child.Id), "child", deviceId, refreshToken)
+
+	res := &api.ChildLoginPasswordRes{
+		ChildId:        child.Id,
+		Username:       child.Username,
+		Nickname:       child.Nickname,
+		FullName:       child.FullName,
+		Gender:         child.Gender,
+		AccessToken:    accessToken,
+		RefreshToken:   refreshToken,
+		TokenExpiresIn: accessTokenExpire,
+		IsFirstLogin:   isFirstLogin,
+		HasParentBound: hasParentBound,
+	}
+
+	if child.BirthDate != nil {
+		res.BirthDate = child.BirthDate.Format("Y-m-d")
+		res.AgeYears = calculateAge(child.BirthDate)
+	}
+
+	if child.ClassDeptId > 0 {
+		var classInfo *entity.ClassInfo
+		_ = dao.ClassInfo.Ctx(ctx).Where("dept_id", child.ClassDeptId).Where("status", 1).Scan(&classInfo)
+		if classInfo != nil {
+			res.ClassId = classInfo.Id
+			res.ClassName = getDeptName(ctx, child.ClassDeptId)
+			if classInfo.GradeDeptId > 0 {
+				res.Grade = getDeptName(ctx, classInfo.GradeDeptId)
+			}
+			res.SchoolId = child.SchoolDeptId
+			if child.SchoolDeptId > 0 {
+				res.SchoolName = getDeptName(ctx, child.SchoolDeptId)
+			}
+			if classInfo.TeacherId > 0 {
+				res.TeacherId = classInfo.TeacherId
+				var teacher *entity.Teacher
+				_ = dao.Teacher.Ctx(ctx).Where("id", classInfo.TeacherId).Scan(&teacher)
+				if teacher != nil {
+					res.TeacherName = teacher.FullName
+				}
+			}
+		}
+	}
+
+	var stats *entity.ChildLearningStats
+	_ = dao.ChildLearningStats.Ctx(ctx).Where("child_id", child.Id).Scan(&stats)
+	if stats != nil {
+		res.Stats = &api.ChildStats{
+			TotalStars:           stats.TotalStars,
+			CompletedLevels:      stats.TotalLevelsCompleted,
+			TotalLearningMinutes: stats.TotalMinutes,
+			ConsecutiveDays:      stats.ConsecutiveDays,
+			AvgScore:             stats.AvgScore,
+		}
+	} else {
+		res.Stats = &api.ChildStats{}
+	}
+
+	return res, nil
+}
+
+func (s *sAppAuth) ParentLogin(ctx context.Context, password string) (*api.ParentLoginRes, error) {
+	childId := GetAppChildId(ctx)
+	if childId == 0 {
+		return nil, gerror.NewCode(consts.CodeChildNotLogin, "请先登录幼儿账号")
+	}
+
+	var parent *entity.Parent
+	err := dao.Parent.Ctx(ctx).Where("child_id", childId).Scan(&parent)
+	if err != nil {
+		return nil, err
+	}
 	if parent == nil {
-		return nil, gerror.NewCode(consts.CodeDataNotFound, "该手机号尚未注册，请联系学校管理员添加")
+		return nil, gerror.NewCode(consts.CodeParentNotBound, "未绑定家长账号")
 	}
-
 	if parent.Status != 1 {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "账号已被禁用，请联系管理员")
+		return nil, gerror.NewCode(consts.CodeParentDisabled, "账号异常")
 	}
 
-	return s.generateLoginResponse(ctx, parent, "parent")
-}
-
-func (s *sAppAuth) LoginByPassword(ctx context.Context, phone string, password string) (*api.LoginRes, error) {
-	if len(phone) != 11 {
-		return nil, gerror.NewCode(consts.CodeInvalidParam, "手机号必须为11位数字")
+	if !checkPassword(password, parent.PasswordHash) {
+		return nil, gerror.NewCode(consts.CodeParentPasswordError, "密码不正确")
 	}
 
-	var parent *entity.Parent
-	if err := dao.Parent.Ctx(ctx).Where("phone", phone).Scan(&parent); err != nil {
-		return nil, err
-	}
+	forceChangePassword := parent.LastLoginTime == 0
 
-	if parent == nil {
-		return nil, gerror.NewCode(consts.CodeDataNotFound, "该手机号尚未注册")
-	}
+	now := time.Now().Unix()
+	dao.Parent.Ctx(ctx).Data(g.Map{"last_login_time": now}).Where("id", parent.Id).Update()
 
-	if parent.Status != 1 {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "账号已被禁用")
-	}
-
-	hashed := gmd5Hash(password + gconv.String(parent.Id))
-	if hashed != parent.Phone {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "密码错误")
-	}
-
-	return s.generateLoginResponse(ctx, parent, "parent")
-}
-
-func (s *sAppAuth) Refresh(ctx context.Context, refreshToken string) (*api.RefreshRes, error) {
-	userIdStr, err := g.Redis().Get(ctx, appRefreshPrefix+refreshToken)
-	if err != nil || userIdStr == nil || userIdStr.String() == "" {
-		return nil, gerror.NewCode(consts.CodeNotAuthorized, "刷新令牌无效或已过期")
-	}
-
-	userId := userIdStr.Uint64()
-
-	var parent *entity.Parent
-	if err := dao.Parent.Ctx(ctx).Where("id", userId).Scan(&parent); err != nil {
-		return nil, err
-	}
-	if parent == nil || parent.Status != 1 {
-		return nil, gerror.NewCode(consts.CodeBusinessError, "用户不存在或已被禁用")
-	}
-
-	accessToken := generateToken()
-	_ = g.Redis().SetEX(ctx, appTokenPrefix+accessToken, gconv.String(parent.Id), appTokenExpire)
-
-	return &api.RefreshRes{
-		AccessToken: accessToken,
-		ExpiresIn:   appTokenExpire,
+	return &api.ParentLoginRes{
+		ParentId:            parent.Id,
+		ParentName:          parent.FullName,
+		Relationship:        parent.Relationship,
+		ForceChangePassword: forceChangePassword,
 	}, nil
 }
 
-func (s *sAppAuth) generateLoginResponse(ctx context.Context, parent *entity.Parent, userType string) (*api.LoginRes, error) {
-	accessToken := generateToken()
-	refreshToken := generateToken()
+func (s *sAppAuth) RefreshToken(ctx context.Context, refreshToken, deviceId string) (*api.RefreshTokenRes, error) {
+	claims, err := s.parseToken(ctx, refreshToken)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeRefreshTokenInvalid, "刷新令牌无效")
+	}
 
-	_ = g.Redis().SetEX(ctx, appTokenPrefix+accessToken, gconv.String(parent.Id), appTokenExpire)
-	_ = g.Redis().SetEX(ctx, appRefreshPrefix+refreshToken, gconv.String(parent.Id), appRefreshExpire)
+	if claims.DeviceId != "" && deviceId != "" && claims.DeviceId != deviceId {
+		return nil, gerror.NewCode(consts.CodeDeviceMismatch, "设备不匹配")
+	}
 
-	now := utility.NowUnix()
-	_, _ = dao.Parent.Ctx(ctx).
-		Data(g.Map{"last_login_time": now}).
-		Where("id", parent.Id).
-		Update()
+	s.addToBlacklist(ctx, refreshToken, refreshTokenExpire)
 
-	return &api.LoginRes{
-		AccessToken:  accessToken,
-		RefreshToken: refreshToken,
-		ExpiresIn:    appTokenExpire,
-		UserType:     userType,
-		UserId:       parent.Id,
+	newAccessToken, err := s.generateAccessToken(ctx, claims.UserId, claims.UserType, claims.ClassId)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeServerError, "生成Token失败")
+	}
+	newRefreshToken, err := s.generateRefreshToken(ctx, claims.UserId, claims.UserType, deviceId)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeServerError, "生成Token失败")
+	}
+
+	s.saveDeviceLogin(ctx, claims.UserId, claims.UserType, deviceId, newRefreshToken)
+
+	return &api.RefreshTokenRes{
+		AccessToken:    newAccessToken,
+		RefreshToken:   newRefreshToken,
+		TokenExpiresIn: accessTokenExpire,
 	}, nil
 }
 
-func generateToken() string {
-	b := make([]byte, 32)
-	_, _ = rand.Read(b)
-	return fmt.Sprintf("%x", b)
+func (s *sAppAuth) Logout(ctx context.Context, deviceId string) (*api.LogoutRes, error) {
+	tokenStr := contexts.GetData(ctx, "appToken")
+	if tokenStr != nil {
+		token := gconv.String(tokenStr)
+		if token != "" {
+			s.addToBlacklist(ctx, token, accessTokenExpire)
+		}
+	}
+
+	userId := GetAppUserId(ctx)
+	userType := GetAppUserType(ctx)
+	if userId > 0 {
+		dao.DeviceLogin.Ctx(ctx).
+			Data(g.Map{"status": "revoked"}).
+			Where("user_id", userId).
+			Where("user_type", userType).
+			Where("device_id", deviceId).
+			Update()
+	}
+
+	return nil, nil
 }
 
-func generateCode() string {
-	max := big.NewInt(1000000)
-	n, _ := rand.Int(rand.Reader, max)
-	return fmt.Sprintf("%06d", n.Int64())
+func (s *sAppAuth) VerifyToken(ctx context.Context) (*api.VerifyTokenRes, error) {
+	tokenStr := contexts.GetData(ctx, "appToken")
+	if tokenStr == nil {
+		return &api.VerifyTokenRes{Valid: false}, nil
+	}
+	token := gconv.String(tokenStr)
+	if token == "" {
+		return &api.VerifyTokenRes{Valid: false}, nil
+	}
+
+	claims, err := s.parseToken(ctx, token)
+	if err != nil {
+		return &api.VerifyTokenRes{Valid: false}, nil
+	}
+
+	if s.isBlacklisted(ctx, token) {
+		return &api.VerifyTokenRes{Valid: false}, nil
+	}
+
+	var remainingSeconds int64
+	var expiresAt int64
+	if claims.ExpiresAt != nil {
+		remainingSeconds = int64(time.Until(claims.ExpiresAt.Time).Seconds())
+		if remainingSeconds < 0 {
+			remainingSeconds = 0
+		}
+		expiresAt = claims.ExpiresAt.Time.Unix()
+	}
+
+	return &api.VerifyTokenRes{
+		Valid:            true,
+		UserId:           claims.UserId,
+		UserType:         claims.UserType,
+		ExpiresAt:        expiresAt,
+		RemainingSeconds: remainingSeconds,
+	}, nil
 }
 
-func gmd5Hash(s string) string {
-	return gconv.String(s)
+func (s *sAppAuth) ChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ChangePasswordRes, error) {
+	if newPassword != confirmPassword {
+		return nil, gerror.NewCode(consts.CodePasswordNotMatch, "两次输入的密码不一致")
+	}
+	if len(newPassword) < 6 || len(newPassword) > 20 {
+		return nil, gerror.NewCode(consts.CodePasswordFormatError, "密码长度应为6-20位")
+	}
+
+	userType := GetAppUserType(ctx)
+	userId := GetAppUserId(ctx)
+
+	if userType == "child" {
+		var child *entity.Child
+		dao.Child.Ctx(ctx).Where("id", userId).Scan(&child)
+		if child == nil {
+			return nil, gerror.NewCode(consts.CodeUserNotFound, "用户不存在")
+		}
+		if !checkPassword(oldPassword, child.PasswordHash) {
+			return nil, gerror.NewCode(consts.CodeOldPasswordError, "原密码不正确")
+		}
+		newHash, _ := hashPassword(newPassword)
+		dao.Child.Ctx(ctx).Data(g.Map{"password_hash": newHash}).Where("id", userId).Update()
+	} else {
+		var parent *entity.Parent
+		dao.Parent.Ctx(ctx).Where("id", userId).Scan(&parent)
+		if parent == nil {
+			return nil, gerror.NewCode(consts.CodeUserNotFound, "用户不存在")
+		}
+		if !checkPassword(oldPassword, parent.PasswordHash) {
+			return nil, gerror.NewCode(consts.CodeOldPasswordError, "原密码不正确")
+		}
+		newHash, _ := hashPassword(newPassword)
+		dao.Parent.Ctx(ctx).Data(g.Map{"password_hash": newHash}).Where("id", userId).Update()
+	}
+
+	return &api.ChangePasswordRes{ChangedAt: utility.NowUnix()}, nil
+}
+
+func (s *sAppAuth) ParentChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ParentChangePasswordRes, error) {
+	childId := GetAppChildId(ctx)
+	if childId == 0 {
+		return nil, gerror.NewCode(consts.CodeChildNotLogin, "请先登录幼儿账号")
+	}
+	if newPassword != confirmPassword {
+		return nil, gerror.NewCode(consts.CodePasswordNotMatch, "两次输入的密码不一致")
+	}
+	if len(newPassword) < 6 || len(newPassword) > 20 {
+		return nil, gerror.NewCode(consts.CodePasswordFormatError, "密码长度应为6-20位")
+	}
+
+	var parent *entity.Parent
+	dao.Parent.Ctx(ctx).Where("child_id", childId).Scan(&parent)
+	if parent == nil {
+		return nil, gerror.NewCode(consts.CodeParentNotBound, "未绑定家长账号")
+	}
+	if !checkPassword(oldPassword, parent.PasswordHash) {
+		return nil, gerror.NewCode(consts.CodeOldPasswordError, "原密码不正确")
+	}
+	newHash, _ := hashPassword(newPassword)
+	dao.Parent.Ctx(ctx).Data(g.Map{"password_hash": newHash}).Where("id", parent.Id).Update()
+
+	return &api.ParentChangePasswordRes{ChangedAt: utility.NowUnix()}, nil
+}
+
+func (s *sAppAuth) GetAccountStatus(ctx context.Context, deviceId string) (*api.AccountStatusRes, error) {
+	userId := GetAppUserId(ctx)
+	userType := GetAppUserType(ctx)
+
+	status := "active"
+	isLocked := false
+
+	var devices []entity.DeviceLogin
+	dao.DeviceLogin.Ctx(ctx).
+		Where("user_id", userId).
+		Where("user_type", userType).
+		Where("status", "active").
+		Scan(&devices)
+
+	var loginDevices []api.LoginDeviceInfo
+	var lastLoginAt int64
+	for _, d := range devices {
+		if int64(d.LastLoginAt) > lastLoginAt {
+			lastLoginAt = int64(d.LastLoginAt)
+		}
+		loginDevices = append(loginDevices, api.LoginDeviceInfo{
+			DeviceId:    d.DeviceId,
+			DeviceType:  d.DeviceType,
+			DeviceModel: d.DeviceName,
+			LastLoginAt: int64(d.LastLoginAt),
+			IsCurrent:   d.DeviceId == deviceId,
+		})
+	}
+
+	return &api.AccountStatusRes{
+		AccountId:    userId,
+		AccountType:  userType,
+		Status:       status,
+		IsLocked:     isLocked,
+		LastLoginAt:  lastLoginAt,
+		LoginDevices: loginDevices,
+	}, nil
+}
+
+func (s *sAppAuth) saveDeviceLogin(ctx context.Context, userId, userType, deviceId, refreshToken string) {
+	if deviceId == "" {
+		return
+	}
+	now := time.Now().Unix()
+	dao.DeviceLogin.Ctx(ctx).Data(g.Map{
+		"user_id":       userId,
+		"user_type":     userType,
+		"device_id":     deviceId,
+		"refresh_token": refreshToken,
+		"token_expire":  now + refreshTokenExpire,
+		"last_login_at": now,
+		"status":        "active",
+	}).Insert()
+}
+
+func hashPassword(password string) (string, error) {
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(bytes), err
+}
+
+func checkPassword(password, hash string) bool {
+	if hash == "" {
+		return false
+	}
+	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+	return err == nil
+}
+
+func calculateAge(birthDate *gtime.Time) int {
+	if birthDate == nil {
+		return 0
+	}
+	now := time.Now()
+	birth := birthDate.Time
+	age := now.Year() - birth.Year()
+	if now.Month() < birth.Month() || (now.Month() == birth.Month() && now.Day() < birth.Day()) {
+		age--
+	}
+	if age < 0 {
+		age = 0
+	}
+	return age
+}
+
+func getDeptName(ctx context.Context, deptId uint64) string {
+	if deptId == 0 {
+		return ""
+	}
+	val, _ := g.DB().Ctx(ctx).Model("admin_dept").Where("id", deptId).Value("name")
+	return val.String()
 }
 
 func GetAppUserId(ctx context.Context) uint64 {
@@ -192,4 +519,22 @@ func GetAppChildId(ctx context.Context) uint64 {
 
 func GetAppParentId(ctx context.Context) uint64 {
 	return contexts.GetDataUint64(ctx, "appParentId")
+}
+
+func GetAppToken(ctx context.Context) string {
+	v := contexts.GetData(ctx, "appToken")
+	if v == nil {
+		return ""
+	}
+	return gconv.String(v)
+}
+
+func ParseAppToken(ctx context.Context, token string) (*AppClaims, error) {
+	s := &sAppAuth{}
+	return s.parseToken(ctx, token)
+}
+
+func IsTokenBlacklisted(ctx context.Context, token string) bool {
+	s := &sAppAuth{}
+	return s.isBlacklisted(ctx, token)
 }

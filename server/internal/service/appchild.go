@@ -8,7 +8,9 @@ import (
 
 type (
 	IAppChild interface {
-		GetProfile(ctx context.Context, childId uint64) (*api.ChildProfileRes, error)
+		GetProfile(ctx context.Context) (*api.ChildProfileRes, error)
+		UpdateProfile(ctx context.Context, nickname string) (*api.UpdateChildProfileRes, error)
+		GetClassRanking(ctx context.Context) (*api.ClassRankingRes, error)
 	}
 )
 
