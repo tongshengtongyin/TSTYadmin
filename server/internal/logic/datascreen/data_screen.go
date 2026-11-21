@@ -355,8 +355,8 @@ func (s *sDataScreen) checkPermission(ctx context.Context) error {
 		return gerror.NewCode(consts.CodeDataNotFound, "部门不存在")
 	}
 
-	if dept.DeptType > 4 {
-		return gerror.NewCode(consts.CodeNoPermission, "仅区级及以上管理员可访问数据大屏")
+	if dept.DeptType > 6 {
+		return gerror.NewCode(consts.CodeNoPermission, "仅院级及以上管理员可访问数据大屏")
 	}
 
 	return nil

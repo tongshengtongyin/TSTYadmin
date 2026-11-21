@@ -56,6 +56,24 @@ var (
 	// CodeKickedOut 被踢下线（SSO单点登录：其他设备登录 / 管理员强制下线）
 	CodeKickedOut = gcode.New(10010, "账号已在其他设备登录", nil)
 
+	// CodeClassFull 班级已满员
+	CodeClassFull = gcode.New(10005, "班级已满员", nil)
+
+	// CodeImportTokenInvalid 导入令牌无效或已过期
+	CodeImportTokenInvalid = gcode.New(10006, "导入令牌无效或已过期", nil)
+
+	// CodeChildNoDuplicate 同一学校内幼儿编号已存在
+	CodeChildNoDuplicate = gcode.New(10007, "同一学校内幼儿编号已存在", nil)
+
+	// CodeNotSuperAdmin 仅超级管理员可使用此功能
+	CodeNotSuperAdmin = gcode.New(10008, "仅超级管理员可使用此功能", nil)
+
+	// CodeNotBoundSchool 未绑定该园所
+	CodeNotBoundSchool = gcode.New(10009, "未绑定该园所", nil)
+
+	// CodeNotClassTeacher 非该班级授课教师
+	CodeNotClassTeacher = gcode.New(10011, "非该班级授课教师", nil)
+
 	// CodeServerError 服务器内部错误
 	CodeServerError = gcode.New(50000, "服务器错误", nil)
 
