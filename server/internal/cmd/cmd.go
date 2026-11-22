@@ -147,9 +147,8 @@ var (
 			group.Group("/", func(ag *ghttp.RouterGroup) {
 				ag.Middleware(middleware.AdminAuth)
 				ag.Middleware(middleware.AdminPermission)
-				ag.Middleware(middleware.DataScope)
-				ag.Middleware(middleware.DemoGuard)
-				ag.Middleware(middleware.OperationLog)
+			ag.Middleware(middleware.DataScope)
+			ag.Middleware(middleware.OperationLog)
 				ag.Bind(
 					admin.NewV1(),
 				)
@@ -157,9 +156,8 @@ var (
 
 			// 会员接口（前台用户，使用 Xy-User-Token）
 			group.Group("/member", func(mg *ghttp.RouterGroup) {
-				mg.Middleware(middleware.MemberAuth)
-				mg.Middleware(middleware.DemoGuard)
-				mg.Bind(
+			mg.Middleware(middleware.MemberAuth)
+			mg.Bind(
 					member.NewV1(),
 				)
 			})

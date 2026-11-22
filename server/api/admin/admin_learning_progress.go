@@ -3,7 +3,7 @@ package admin
 import "github.com/gogf/gf/v2/frame/g"
 
 type LearningProgressListReq struct {
-	g.Meta    `path:"/education/learning-progress" method:"get" tags:"education" summary:"学习进度列表"`
+	g.Meta    `path:"/admin/education/learning-progress" method:"get" tags:"education" summary:"学习进度列表"`
 	ChildId   uint64 `p:"childId" json:"childId" dc:"幼儿ID筛选"`
 	UnitId    uint64 `p:"unitId" json:"unitId" dc:"单元ID筛选"`
 	LevelId   uint64 `p:"levelId" json:"levelId" dc:"关卡ID筛选"`

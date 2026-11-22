@@ -39,7 +39,12 @@ export default ({ mode }: { mode: string }) => {
       proxy: {
         '/admin': {
           target: VITE_API_PROXY_URL,
-          changeOrigin: true
+          changeOrigin: true,
+          bypass(req) {
+            if (req.headers.accept?.includes('text/html')) {
+              return '/index.html'
+            }
+          }
         },
         // 静态资源代理（上传的文件）
         '/attachment': {

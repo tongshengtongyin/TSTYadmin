@@ -177,6 +177,14 @@ async function handleRouteGuard(
 
   // 3. 处理动态路由注册（仅后台 /admin 路由需要）
   if (isAdminRoute(to) && !routeRegistry?.isRegistered() && userStore.isLogin) {
+    // 如果目标路径已匹配到静态路由（非 catch-all 404），直接放行
+    // 例如 /admin/data-screen 是静态路由，不需要动态路由注册和权限验证
+    if (to.matched.length > 0 && to.name !== 'Exception404') {
+      setWorktab(to)
+      setPageTitle(to)
+      next()
+      return
+    }
     // 防止并发请求（快速连续导航场景）
     if (routeInitInProgress) {
       // 正在初始化中，等待完成后重新导航

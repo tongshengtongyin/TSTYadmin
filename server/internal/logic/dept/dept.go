@@ -65,7 +65,7 @@ func (s *sAdminDept) List(ctx context.Context, in *adminin.DeptListInp) ([]*admi
 	var list []adminin.DeptListItem
 	err := builder.
 		Fields("id, parent_id as parentId, dept_type as deptType, region_code as regionCode, name, sort, status, remark, create_time, update_time").
-		OrderAsc("sort, id").
+		Order("sort ASC, id ASC").
 		Scan(&list)
 	if err != nil {
 		return nil, err

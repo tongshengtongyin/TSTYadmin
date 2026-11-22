@@ -15,3 +15,6 @@ server/addons/*/
 server/addons/.backup/
 server/addons/*.zip
 web/src/addons/tenant/
+
+# 迁移工具（含数据库连接信息，不入版本控制）
+server/cmd/migrate/

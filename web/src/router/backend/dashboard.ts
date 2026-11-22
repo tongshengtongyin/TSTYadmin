@@ -23,32 +23,12 @@ export const dashboardRoutes: AppRouteRecord = {
     {
       path: 'console',
       name: 'Console',
-      component: '/dashboard/console',
+      component: '/education/dashboard',
       meta: {
-        title: 'menus.dashboard.console',
+        title: 'menus.education.dashboard',
         icon: 'ri:home-smile-2-line',
         keepAlive: false,
         fixedTab: true
-      }
-    },
-    {
-      path: 'analysis',
-      name: 'Analysis',
-      component: '/dashboard/analysis',
-      meta: {
-        title: 'menus.dashboard.analysis',
-        icon: 'ri:bar-chart-grouped-line',
-        keepAlive: false
-      }
-    },
-    {
-      path: 'dataview',
-      name: 'DataView',
-      component: '/dashboard/ecommerce',
-      meta: {
-        title: 'menus.dashboard.dataview',
-        icon: 'ri:data-line',
-        keepAlive: false
       }
     }
   ]

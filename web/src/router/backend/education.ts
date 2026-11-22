@@ -214,12 +214,14 @@ export const educationRoutes: AppRouteRecord = {
     {
       path: 'data-screen',
       name: 'DataScreen',
-      component: '/education/data-screen',
+      component: '',
       meta: {
         title: 'menus.education.dataScreen',
         icon: 'ri:dashboard-line',
         keepAlive: false,
-        roles: ['R_SUPER', 'R_ADMIN']
+        roles: ['R_SUPER', 'R_ADMIN'],
+        link: '/#/admin/data-screen',
+        isIframe: false
       }
     },
     {

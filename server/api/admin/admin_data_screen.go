@@ -3,7 +3,7 @@ package admin
 import "github.com/gogf/gf/v2/frame/g"
 
 type DataScreenOverviewReq struct {
-	g.Meta `path:"/data-screen/overview" method:"get" tags:"data-screen" summary:"数据大屏总览"`
+	g.Meta `path:"/admin/data-screen/overview" method:"get" tags:"data-screen" summary:"数据大屏总览"`
 }
 
 type DataScreenOverviewRes struct {
@@ -21,7 +21,7 @@ type DataScreenOverviewRes struct {
 }
 
 type DataScreenRegionRankReq struct {
-	g.Meta   `path:"/data-screen/region-rank" method:"get" tags:"data-screen" summary:"区域排名数据"`
+	g.Meta   `path:"/admin/data-screen/region-rank" method:"get" tags:"data-screen" summary:"区域排名数据"`
 	DeptType int    `p:"deptType" json:"deptType" dc:"查询的层级类型:2省,3市,4区,5社区,6学校"`
 }
 
@@ -43,7 +43,7 @@ type RegionRankItem struct {
 }
 
 type DataScreenSchoolRankReq struct {
-	g.Meta   `path:"/data-screen/school-rank" method:"get" tags:"data-screen" summary:"学校排名数据"`
+	g.Meta   `path:"/admin/data-screen/school-rank" method:"get" tags:"data-screen" summary:"学校排名数据"`
 	DeptId   uint64 `p:"deptId" json:"deptId" dc:"上级部门ID（区/社区级）"`
 }
 
@@ -64,7 +64,7 @@ type SchoolRankItem struct {
 }
 
 type DataScreenPieReq struct {
-	g.Meta `path:"/data-screen/pie" method:"get" tags:"data-screen" summary:"饼图-地域园所分布"`
+	g.Meta `path:"/admin/data-screen/pie" method:"get" tags:"data-screen" summary:"饼图-地域园所分布"`
 }
 
 type DataScreenPieRes struct {
@@ -77,7 +77,7 @@ type DataScreenPieItem struct {
 }
 
 type DataScreenLineReq struct {
-	g.Meta `path:"/data-screen/line" method:"get" tags:"data-screen" summary:"折线图-小时学习趋势"`
+	g.Meta `path:"/admin/data-screen/line" method:"get" tags:"data-screen" summary:"折线图-小时学习趋势"`
 	Days   int `p:"days" json:"days" dc:"查询天数，默认7" v:"between:1,30"`
 }
 
@@ -92,7 +92,7 @@ type DataScreenLineItem struct {
 }
 
 type DataScreenRadarReq struct {
-	g.Meta `path:"/data-screen/radar" method:"get" tags:"data-screen" summary:"雷达图-班级5维度"`
+	g.Meta `path:"/admin/data-screen/radar" method:"get" tags:"data-screen" summary:"雷达图-班级5维度"`
 }
 
 type DataScreenRadarRes struct {
@@ -105,7 +105,7 @@ type DataScreenRadarItem struct {
 }
 
 type DataScreenBoxplotReq struct {
-	g.Meta `path:"/data-screen/boxplot" method:"get" tags:"data-screen" summary:"箱线图-维度分数分布"`
+	g.Meta `path:"/admin/data-screen/boxplot" method:"get" tags:"data-screen" summary:"箱线图-维度分数分布"`
 }
 
 type DataScreenBoxplotRes struct {
@@ -113,7 +113,7 @@ type DataScreenBoxplotRes struct {
 }
 
 type DataScreenMapReq struct {
-	g.Meta `path:"/data-screen/map" method:"get" tags:"data-screen" summary:"地图-园所分布"`
+	g.Meta `path:"/admin/data-screen/map" method:"get" tags:"data-screen" summary:"地图-园所分布"`
 }
 
 type DataScreenMapRes struct {
@@ -126,7 +126,7 @@ type DataScreenMapItem struct {
 }
 
 type DataScreenHeatmapReq struct {
-	g.Meta `path:"/data-screen/heatmap" method:"get" tags:"data-screen" summary:"热力图-周活跃度"`
+	g.Meta `path:"/admin/data-screen/heatmap" method:"get" tags:"data-screen" summary:"热力图-周活跃度"`
 	Days   int `p:"days" json:"days" dc:"查询天数，默认7" v:"between:1,30"`
 }
 
@@ -135,7 +135,7 @@ type DataScreenHeatmapRes struct {
 }
 
 type DataScreenFunnelReq struct {
-	g.Meta `path:"/data-screen/funnel" method:"get" tags:"data-screen" summary:"漏斗图-学习进度"`
+	g.Meta `path:"/admin/data-screen/funnel" method:"get" tags:"data-screen" summary:"漏斗图-学习进度"`
 }
 
 type DataScreenFunnelRes struct {
@@ -148,7 +148,7 @@ type DataScreenFunnelItem struct {
 }
 
 type DataScreenSankeyReq struct {
-	g.Meta `path:"/data-screen/sankey" method:"get" tags:"data-screen" summary:"桑基图-学习路径"`
+	g.Meta `path:"/admin/data-screen/sankey" method:"get" tags:"data-screen" summary:"桑基图-学习路径"`
 }
 
 type DataScreenSankeyRes struct {
@@ -167,7 +167,7 @@ type DataScreenSankeyLink struct {
 }
 
 type DataScreenBarReq struct {
-	g.Meta `path:"/data-screen/bar" method:"get" tags:"data-screen" summary:"柱状图-园所对比"`
+	g.Meta `path:"/admin/data-screen/bar" method:"get" tags:"data-screen" summary:"柱状图-园所对比"`
 	Days   int `p:"days" json:"days" dc:"查询天数，默认7" v:"between:1,30"`
 }
 
@@ -178,7 +178,7 @@ type DataScreenBarRes struct {
 }
 
 type DataScreenScatterReq struct {
-	g.Meta `path:"/data-screen/scatter" method:"get" tags:"data-screen" summary:"散点图-维度散点"`
+	g.Meta `path:"/admin/data-screen/scatter" method:"get" tags:"data-screen" summary:"散点图-维度散点"`
 }
 
 type DataScreenScatterRes struct {
@@ -186,7 +186,7 @@ type DataScreenScatterRes struct {
 }
 
 type DataScreenGaugeReq struct {
-	g.Meta `path:"/data-screen/gauge" method:"get" tags:"data-screen" summary:"仪表盘-综合评分"`
+	g.Meta `path:"/admin/data-screen/gauge" method:"get" tags:"data-screen" summary:"仪表盘-综合评分"`
 }
 
 type DataScreenGaugeRes struct {
@@ -195,7 +195,7 @@ type DataScreenGaugeRes struct {
 }
 
 type DataScreenProgressReq struct {
-	g.Meta `path:"/data-screen/progress" method:"get" tags:"data-screen" summary:"进度条-课程完成"`
+	g.Meta `path:"/admin/data-screen/progress" method:"get" tags:"data-screen" summary:"进度条-课程完成"`
 }
 
 type DataScreenProgressRes struct {
@@ -208,7 +208,7 @@ type DataScreenProgressItem struct {
 }
 
 type DataScreenTreeReq struct {
-	g.Meta `path:"/data-screen/tree" method:"get" tags:"data-screen" summary:"矩形树图-园所规模"`
+	g.Meta `path:"/admin/data-screen/tree" method:"get" tags:"data-screen" summary:"矩形树图-园所规模"`
 }
 
 type DataScreenTreeRes struct {

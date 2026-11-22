@@ -52,6 +52,14 @@ export const staticRoutes: AppRouteRecordRaw[] = [
     meta: { title: 'menus.forgetPassword.title', isHideTab: true }
   },
 
+  // 数据大屏（独立全屏页面，新窗口打开）
+  {
+    path: `${ADMIN_BASE_PATH}/data-screen`,
+    name: 'DataScreenFull',
+    component: () => import('@views/backend/education/data-screen/full.vue'),
+    meta: { title: '数据大屏', isHideTab: true }
+  },
+
   // ===== 公共错误页 =====
   {
     path: '/403',

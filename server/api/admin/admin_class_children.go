@@ -3,7 +3,7 @@ package admin
 import "github.com/gogf/gf/v2/frame/g"
 
 type ClassChildrenListReq struct {
-	g.Meta   `path:"/classes/{classId}/children/list" method:"get" tags:"class-children" summary:"班级幼儿列表"`
+	g.Meta   `path:"/admin/classes/{classId}/children/list" method:"get" tags:"class-children" summary:"班级幼儿列表"`
 	ClassId  uint64 `p:"classId" json:"classId" v:"required"`
 	Status   int    `p:"status" json:"status"`
 	Username string `p:"username" json:"username"`
@@ -29,7 +29,7 @@ type ClassChildrenItem struct {
 }
 
 type ClassChildrenAddReq struct {
-	g.Meta  `path:"/classes/{classId}/children/add" method:"post" tags:"class-children" summary:"添加已有幼儿"`
+	g.Meta  `path:"/admin/classes/{classId}/children/add" method:"post" tags:"class-children" summary:"添加已有幼儿"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId uint64 `p:"childId" json:"childId" v:"required"`
 }
@@ -39,7 +39,7 @@ type ClassChildrenAddRes struct {
 }
 
 type ClassChildrenCreateReq struct {
-	g.Meta   `path:"/classes/{classId}/children/create" method:"post" tags:"class-children" summary:"创建新幼儿"`
+	g.Meta   `path:"/admin/classes/{classId}/children/create" method:"post" tags:"class-children" summary:"创建新幼儿"`
 	ClassId  uint64 `p:"classId" json:"classId" v:"required"`
 	ChildNo  string `p:"childNo" json:"childNo" v:"required"`
 	Username string `p:"username" json:"username" v:"required"`
@@ -54,7 +54,7 @@ type ClassChildrenCreateRes struct {
 }
 
 type ClassChildrenRemoveReq struct {
-	g.Meta  `path:"/classes/{classId}/children/{childId}" method:"delete" tags:"class-children" summary:"移除幼儿"`
+	g.Meta  `path:"/admin/classes/{classId}/children/{childId}" method:"delete" tags:"class-children" summary:"移除幼儿"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId uint64 `p:"childId" json:"childId" v:"required"`
 }
@@ -64,7 +64,7 @@ type ClassChildrenRemoveRes struct {
 }
 
 type ClassChildrenChangeStatusReq struct {
-	g.Meta   `path:"/classes/{classId}/children/changeStatus" method:"post" tags:"class-children" summary:"修改在班状态"`
+	g.Meta   `path:"/admin/classes/{classId}/children/changeStatus" method:"post" tags:"class-children" summary:"修改在班状态"`
 	ClassId  uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId  uint64 `p:"childId" json:"childId" v:"required"`
 	Status   int    `p:"status" json:"status" v:"between:0,1"`
@@ -75,7 +75,7 @@ type ClassChildrenChangeStatusRes struct {
 }
 
 type ClassChildrenImportTemplateReq struct {
-	g.Meta  `path:"/classes/{classId}/children/importTemplate" method:"get" tags:"class-children" summary:"下载导入模板"`
+	g.Meta  `path:"/admin/classes/{classId}/children/importTemplate" method:"get" tags:"class-children" summary:"下载导入模板"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 }
 
@@ -84,7 +84,7 @@ type ClassChildrenImportTemplateRes struct {
 }
 
 type ClassChildrenImportCheckReq struct {
-	g.Meta  `path:"/classes/{classId}/children/import/check" method:"post" tags:"class-children" summary:"导入校验"`
+	g.Meta  `path:"/admin/classes/{classId}/children/import/check" method:"post" tags:"class-children" summary:"导入校验"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 }
 
@@ -103,7 +103,7 @@ type ImportErrorItem struct {
 }
 
 type ClassChildrenImportCommitReq struct {
-	g.Meta      `path:"/classes/{classId}/children/import/commit" method:"post" tags:"class-children" summary:"导入提交"`
+	g.Meta      `path:"/admin/classes/{classId}/children/import/commit" method:"post" tags:"class-children" summary:"导入提交"`
 	ClassId     uint64 `p:"classId" json:"classId" v:"required"`
 	ImportToken string `p:"importToken" json:"importToken" v:"required"`
 }
@@ -115,7 +115,7 @@ type ClassChildrenImportCommitRes struct {
 }
 
 type ClassChildrenExportReq struct {
-	g.Meta   `path:"/classes/{classId}/children/export" method:"post" tags:"class-children" summary:"导出幼儿数据"`
+	g.Meta   `path:"/admin/classes/{classId}/children/export" method:"post" tags:"class-children" summary:"导出幼儿数据"`
 	ClassId  uint64   `p:"classId" json:"classId" v:"required"`
 	ChildIds []uint64 `p:"childIds" json:"childIds"`
 }

@@ -3,7 +3,7 @@ package admin
 import "github.com/gogf/gf/v2/frame/g"
 
 type LearningReportReq struct {
-	g.Meta   `path:"/education/learning-report" method:"get" tags:"education" summary:"学习报告"`
+	g.Meta   `path:"/admin/education/learning-report" method:"get" tags:"education" summary:"学习报告"`
 	ChildId  uint64 `p:"childId" json:"childId" dc:"幼儿ID"`
 }
 
@@ -32,7 +32,7 @@ type ReportLevelProgress struct {
 }
 
 type ClassLearningReportReq struct {
-	g.Meta      `path:"/education/class-report" method:"get" tags:"education" summary:"班级学习报告"`
+	g.Meta      `path:"/admin/education/class-report" method:"get" tags:"education" summary:"班级学习报告"`
 	ClassDeptId uint64 `p:"classDeptId" json:"classDeptId" dc:"班级部门ID"`
 }
 
@@ -59,7 +59,7 @@ type ClassChildReportItem struct {
 }
 
 type SchoolLearningReportReq struct {
-	g.Meta        `path:"/education/school-report" method:"get" tags:"education" summary:"学校学习报告"`
+	g.Meta        `path:"/admin/education/school-report" method:"get" tags:"education" summary:"学校学习报告"`
 	SchoolDeptId  uint64 `p:"schoolDeptId" json:"schoolDeptId" dc:"学校部门ID"`
 }
 
@@ -87,7 +87,7 @@ type SchoolClassReportItem struct {
 }
 
 type ReportClassKpiReq struct {
-	g.Meta    `path:"/report/class/{classId}/kpi" method:"get" tags:"report" summary:"班级KPI"`
+	g.Meta    `path:"/admin/report/class/{classId}/kpi" method:"get" tags:"report" summary:"班级KPI"`
 	ClassId   uint64 `p:"classId" json:"classId" v:"required"`
 	BeginTime string `p:"beginTime" json:"beginTime"`
 	EndTime   string `p:"endTime" json:"endTime"`
@@ -105,7 +105,7 @@ type ReportClassKpiRes struct {
 }
 
 type ReportClassScoreBucketsReq struct {
-	g.Meta  `path:"/report/class/{classId}/scoreBuckets" method:"get" tags:"report" summary:"分数分桶"`
+	g.Meta  `path:"/admin/report/class/{classId}/scoreBuckets" method:"get" tags:"report" summary:"分数分桶"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 }
 
@@ -119,7 +119,7 @@ type ReportScoreBucketItem struct {
 }
 
 type ReportClassScoreTrendReq struct {
-	g.Meta    `path:"/report/class/{classId}/scoreTrend" method:"get" tags:"report" summary:"分数趋势"`
+	g.Meta    `path:"/admin/report/class/{classId}/scoreTrend" method:"get" tags:"report" summary:"分数趋势"`
 	ClassId   uint64 `p:"classId" json:"classId" v:"required"`
 	BeginTime string `p:"beginTime" json:"beginTime"`
 	EndTime   string `p:"endTime" json:"endTime"`
@@ -136,7 +136,7 @@ type ReportScoreTrendItem struct {
 }
 
 type ReportClassRadarReq struct {
-	g.Meta  `path:"/report/class/{classId}/radar" method:"get" tags:"report" summary:"班级雷达"`
+	g.Meta  `path:"/admin/report/class/{classId}/radar" method:"get" tags:"report" summary:"班级雷达"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 }
 
@@ -149,7 +149,7 @@ type ReportClassRadarRes struct {
 }
 
 type ReportClassContentTypeCompareReq struct {
-	g.Meta  `path:"/report/class/{classId}/contentTypeCompare" method:"get" tags:"report" summary:"内容类型对比"`
+	g.Meta  `path:"/admin/report/class/{classId}/contentTypeCompare" method:"get" tags:"report" summary:"内容类型对比"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 }
 
@@ -164,7 +164,7 @@ type ReportContentTypeItem struct {
 }
 
 type ReportChildDailyReq struct {
-	g.Meta    `path:"/report/class/{classId}/child/{childId}/daily" method:"get" tags:"report" summary:"每日学习汇总"`
+	g.Meta    `path:"/admin/report/class/{classId}/child/{childId}/daily" method:"get" tags:"report" summary:"每日学习汇总"`
 	ClassId   uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId   uint64 `p:"childId" json:"childId" v:"required"`
 	BeginDate string `p:"beginDate" json:"beginDate"`
@@ -184,7 +184,7 @@ type ReportChildDailyItem struct {
 }
 
 type ReportChildDiagnosisReq struct {
-	g.Meta    `path:"/report/class/{classId}/child/{childId}/diagnosis" method:"get" tags:"report" summary:"幼儿诊断"`
+	g.Meta    `path:"/admin/report/class/{classId}/child/{childId}/diagnosis" method:"get" tags:"report" summary:"幼儿诊断"`
 	ClassId   uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId   uint64 `p:"childId" json:"childId" v:"required"`
 	BeginTime string `p:"beginTime" json:"beginTime"`
@@ -210,7 +210,7 @@ type ReportChildDiagnosisRes struct {
 }
 
 type ReportChildWeakContentsReq struct {
-	g.Meta  `path:"/report/class/{classId}/child/{childId}/weakContents" method:"get" tags:"report" summary:"薄弱内容"`
+	g.Meta  `path:"/admin/report/class/{classId}/child/{childId}/weakContents" method:"get" tags:"report" summary:"薄弱内容"`
 	ClassId uint64 `p:"classId" json:"classId" v:"required"`
 	ChildId uint64 `p:"childId" json:"childId" v:"required"`
 }

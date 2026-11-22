@@ -47,22 +47,89 @@ export interface DataScreenSchoolRankData {
   rankList: SchoolRankItem[]
 }
 
-export function fetchGetDataScreenOverview() {
-  return adminRequest.get<DataScreenOverviewData>({
+export function getDataScreenOverview() {
+  return adminRequest.get({
     url: '/data-screen/overview'
   })
 }
 
-export function fetchGetDataScreenRegionRank(deptType: number) {
-  return adminRequest.get<DataScreenRegionRankData>({
-    url: '/data-screen/region-rank',
-    params: { deptType }
+export function getDataScreenPie() {
+  return adminRequest.get({
+    url: '/data-screen/pie'
   })
 }
 
-export function fetchGetDataScreenSchoolRank(deptId?: number) {
-  return adminRequest.get<DataScreenSchoolRankData>({
-    url: '/data-screen/school-rank',
-    params: { deptId }
+export function getDataScreenLine(days: number) {
+  return adminRequest.get({
+    url: '/data-screen/line',
+    params: { days }
+  })
+}
+
+export function getDataScreenRadar() {
+  return adminRequest.get({
+    url: '/data-screen/radar'
+  })
+}
+
+export function getDataScreenBoxplot() {
+  return adminRequest.get({
+    url: '/data-screen/boxplot'
+  })
+}
+
+export function getDataScreenMap() {
+  return adminRequest.get({
+    url: '/data-screen/map'
+  })
+}
+
+export function getDataScreenHeatmap(days: number) {
+  return adminRequest.get({
+    url: '/data-screen/heatmap',
+    params: { days }
+  })
+}
+
+export function getDataScreenFunnel() {
+  return adminRequest.get({
+    url: '/data-screen/funnel'
+  })
+}
+
+export function getDataScreenSankey() {
+  return adminRequest.get({
+    url: '/data-screen/sankey'
+  })
+}
+
+export function getDataScreenBar(days: number) {
+  return adminRequest.get({
+    url: '/data-screen/bar',
+    params: { days }
+  })
+}
+
+export function getDataScreenScatter() {
+  return adminRequest.get({
+    url: '/data-screen/scatter'
+  })
+}
+
+export function getDataScreenGauge() {
+  return adminRequest.get({
+    url: '/data-screen/gauge'
+  })
+}
+
+export function getDataScreenProgress() {
+  return adminRequest.get({
+    url: '/data-screen/progress'
+  })
+}
+
+export function getDataScreenTree() {
+  return adminRequest.get({
+    url: '/data-screen/tree'
   })
 }

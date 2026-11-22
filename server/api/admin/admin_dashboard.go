@@ -3,7 +3,7 @@ package admin
 import "github.com/gogf/gf/v2/frame/g"
 
 type DashboardIndexReq struct {
-	g.Meta `path:"/dashboard/index" method:"get" tags:"dashboard" summary:"多角色仪表板数据"`
+	g.Meta `path:"/admin/dashboard/index" method:"get" tags:"dashboard" summary:"多角色仪表板数据"`
 }
 
 type DashboardIndexRes struct {
