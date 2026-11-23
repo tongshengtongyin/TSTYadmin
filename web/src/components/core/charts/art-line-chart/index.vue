@@ -316,13 +316,11 @@
 
   // 空数据检查函数
   const checkIsEmpty = () => {
-    // 检查单数据情况
     if (Array.isArray(props.data) && typeof props.data[0] === 'number') {
       const singleData = props.data as number[]
       return !singleData.length || singleData.every((val) => val === 0)
     }
 
-    // 检查多数据情况
     if (Array.isArray(props.data) && typeof props.data[0] === 'object') {
       const multiData = props.data as LineDataItem[]
       return (

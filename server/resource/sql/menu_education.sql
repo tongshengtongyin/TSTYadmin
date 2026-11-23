@@ -5,7 +5,7 @@
 -- ============================================================
 
 -- 先清理旧数据（如果存在）
-DELETE FROM `xy_admin_menu` WHERE `id` BETWEEN 830 AND 843;
+DELETE FROM `xy_admin_menu` WHERE `id` BETWEEN 830 AND 844;
 
 -- 教育管理目录 (id=830, type=1)
 INSERT INTO `xy_admin_menu` (`id`, `parent_id`, `type`, `title`, `name`, `path`, `component`, `resource`, `icon`, `hidden`, `keep_alive`, `redirect`, `frame_src`, `perms`, `is_frame`, `affix`, `show_badge`, `badge_text`, `active_path`, `hide_tab`, `is_full_page`, `sort`, `status`, `remark`, `created_by`, `updated_by`, `create_time`, `update_time`)
@@ -62,3 +62,7 @@ VALUES (842, 830, 2, '报表导出', 'ReportExport', 'report-export', '/educatio
 -- 体验模块 (id=843, type=2)
 INSERT INTO `xy_admin_menu` (`id`, `parent_id`, `type`, `title`, `name`, `path`, `component`, `resource`, `icon`, `hidden`, `keep_alive`, `redirect`, `frame_src`, `perms`, `is_frame`, `affix`, `show_badge`, `badge_text`, `active_path`, `hide_tab`, `is_full_page`, `sort`, `status`, `remark`, `created_by`, `updated_by`, `create_time`, `update_time`)
 VALUES (843, 830, 2, '体验模块', 'ExperienceScene', 'experience', '/education/experience/index', 'education_experience_scene', 'ri:star-line', 0, 1, '', '', '["GET /admin/experienceScene/list","GET /admin/experienceScene/view","POST /admin/experienceScene/save","POST /admin/experienceScene/delete"]', 0, 0, 0, '', '', 0, 0, 10, 1, '体验模块场景配置', 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP());
+
+-- 许可码管理 (id=844, type=2)
+INSERT INTO `xy_admin_menu` (`id`, `parent_id`, `type`, `title`, `name`, `path`, `component`, `resource`, `icon`, `hidden`, `keep_alive`, `redirect`, `frame_src`, `perms`, `is_frame`, `affix`, `show_badge`, `badge_text`, `active_path`, `hide_tab`, `is_full_page`, `sort`, `status`, `remark`, `created_by`, `updated_by`, `create_time`, `update_time`)
+VALUES (844, 830, 2, '许可码管理', 'RegistrationCode', 'registration-code', '/education/registration-code/index', 'xy_registration_code', 'ri:ticket-line', 0, 1, '', '', '["GET /admin/registration-code/list","POST /admin/registration-code/generate","POST /admin/registration-code/batch-generate","POST /admin/registration-code/revoke"]', 0, 0, 0, '', '', 0, 0, 11, 1, '幼儿注册许可码管理', 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP());

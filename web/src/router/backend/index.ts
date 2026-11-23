@@ -14,18 +14,13 @@
  * BuildAdmin 风格：所有后台路由统一从此处导出
  */
 import { AppRouteRecord } from '@/types/router'
-import { dashboardRoutes } from './dashboard'
 import { systemRoutes } from './system'
 import { safeguardRoutes } from './safeguard'
 import { developRoutes } from './develop'
 import { helpRoutes } from './help'
 import { educationRoutes } from './education'
 
-/**
- * 后台路由模块列表
- */
 export const backendRoutes: AppRouteRecord[] = [
-  dashboardRoutes,
   systemRoutes,
   safeguardRoutes,
   developRoutes,
@@ -33,12 +28,9 @@ export const backendRoutes: AppRouteRecord[] = [
   ...helpRoutes
 ]
 
-// 兼容旧的导出名称
 export const routeModules = backendRoutes
 
-// 导出各模块路由
 export {
-  dashboardRoutes,
   systemRoutes,
   safeguardRoutes,
   developRoutes,

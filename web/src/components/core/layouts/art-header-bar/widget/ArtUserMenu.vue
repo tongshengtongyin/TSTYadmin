@@ -22,18 +22,34 @@
   >
     <template #reference>
       <img
+        v-if="avatarUrl"
         class="size-8.5 mr-5 c-p rounded-full max-sm:w-6.5 max-sm:h-6.5 max-sm:mr-[16px]"
         :src="avatarUrl"
         alt="avatar"
       />
+      <div
+        v-else
+        class="size-8.5 mr-5 c-p rounded-full max-sm:w-6.5 max-sm:h-6.5 max-sm:mr-[16px] flex items-center justify-center text-white text-sm font-medium"
+        :style="{ backgroundColor: avatarBgColor }"
+      >
+        {{ avatarInitial }}
+      </div>
     </template>
     <template #default>
       <div class="pt-3">
         <div class="flex-c pb-1 px-0">
           <img
+            v-if="avatarUrl"
             class="w-10 h-10 mr-3 ml-0 overflow-hidden rounded-full float-left"
             :src="avatarUrl"
           />
+          <div
+            v-else
+            class="w-10 h-10 mr-3 ml-0 rounded-full float-left flex items-center justify-center text-white text-sm font-medium"
+            :style="{ backgroundColor: avatarBgColor }"
+          >
+            {{ avatarInitial }}
+          </div>
           <div class="w-[calc(100%-60px)] h-full">
             <span class="block text-sm font-medium text-g-800 truncate">
               {{ userInfo.nickname || userInfo.username || userInfo.userName }}
@@ -94,6 +110,20 @@
   const { getUserInfo: userInfo } = storeToRefs(userStore)
   const avatarUrl = useMediaDisplayUrl(computed(() => userInfo.value.avatar))
   const userMenuPopover = ref()
+
+  const avatarColors = ['#5a8dee', '#10b981', '#ff6b6b', '#ffab00', '#03c3ec', '#8b5cf6', '#ec4899']
+  const avatarInitial = computed(() => {
+    const name = userInfo.value.nickname || userInfo.value.username || userInfo.value.userName || '?'
+    return name.charAt(0).toUpperCase()
+  })
+  const avatarBgColor = computed(() => {
+    const name = userInfo.value.nickname || userInfo.value.username || userInfo.value.userName || ''
+    let hash = 0
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    return avatarColors[Math.abs(hash) % avatarColors.length]
+  })
 
   /** 个人中心路径：优先路由 name，其次菜单树 component，最后兜底默认路径 */
   const userCenterPath = computed(() => {

@@ -4,14 +4,14 @@
       <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData">
         <template #left>
           <ElSpace wrap>
-            <ElSelect v-model="selectedClassId" placeholder="选择班级" clearable style="width: 200px" @change="handleClassChange">
-              <ElOption v-for="item in classList" :key="item.id" :label="item.className" :value="item.id" />
+            <ElSelect v-model="selectedClassDeptId" placeholder="选择班级" clearable style="width: 200px" @change="handleClassChange">
+              <ElOption v-for="item in classList" :key="item.id" :label="item.deptName || item.className || `班级${item.id}`" :value="item.deptId" />
             </ElSelect>
           </ElSpace>
         </template>
       </ArtTableHeader>
 
-      <div v-if="selectedClassId" class="report-overview">
+      <div v-if="selectedClassDeptId" class="report-overview">
         <ElRow :gutter="20" class="mb-4">
           <ElCol :span="6">
             <div class="art-card p-4">
@@ -33,8 +33,8 @@
           </ElCol>
           <ElCol :span="6">
             <div class="art-card p-4">
-              <p class="text-sm text-gray-500">最后学习时间</p>
-              <p class="text-sm font-medium mt-2">{{ overview.lastLearnTime || '-' }}</p>
+              <p class="text-sm text-gray-500">活跃幼儿</p>
+              <p class="text-2xl font-bold mt-2 text-success">{{ overview.activeChildren }}</p>
             </div>
           </ElCol>
         </ElRow>
@@ -48,9 +48,9 @@
             <ElTableColumn prop="childName" label="姓名" width="120" />
             <ElTableColumn prop="totalStars" label="星星数" width="100" sortable />
             <ElTableColumn prop="avgScore" label="平均分" width="100" sortable />
-            <ElTableColumn prop="practiceCount" label="练习次数" width="120" sortable />
-            <ElTableColumn prop="passCount" label="通过次数" width="120" sortable />
-            <ElTableColumn prop="lastLearnTime" label="最后学习" min-width="150" />
+            <ElTableColumn prop="totalLessons" label="学习课时" width="120" sortable />
+            <ElTableColumn prop="totalMinutes" label="学习时长(分)" width="120" sortable />
+            <ElTableColumn prop="consecutiveDays" label="连续天数" width="100" sortable />
             <ElTableColumn label="操作" width="150" fixed="right">
               <template #default="{ row }">
                 <ElButton size="small" type="primary" link @click="viewChildReport(row)">学习报告</ElButton>
@@ -67,12 +67,12 @@
 </template>
 
 <script setup lang="ts">
-  import { fetchGetClassReportList, fetchGetClassReport, type ClassReportItem, type ChildReportItem } from '@/api/backend/education/report'
+  import { fetchGetClassReport, type ChildReportItem } from '@/api/backend/education/report'
   import { fetchGetClassList } from '@/api/backend/education/class'
 
   defineOptions({ name: 'Report' })
 
-  const selectedClassId = ref<number | undefined>(undefined)
+  const selectedClassDeptId = ref<number | undefined>(undefined)
   const classList = ref<any[]>([])
   const loading = ref(false)
   const rankingLoading = ref(false)
@@ -83,7 +83,7 @@
     childCount: 0,
     totalStars: 0,
     avgScore: 0,
-    lastLearnTime: ''
+    activeChildren: 0
   })
 
   const loadClassList = async () => {
@@ -95,39 +95,39 @@
     }
   }
 
-  const handleClassChange = async (classId: number | undefined) => {
-    if (!classId) {
-      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, lastLearnTime: '' }
+  const handleClassChange = async (classDeptId: number | undefined) => {
+    if (!classDeptId) {
+      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, activeChildren: 0 }
       rankingData.value = []
       return
     }
     rankingLoading.value = true
     try {
-      const res = await fetchGetClassReport(classId) as any
+      const res = await fetchGetClassReport(classDeptId) as any
       overview.value = {
-        childCount: res?.childRanking?.length || 0,
-        totalStars: res?.childRanking?.reduce((sum: number, c: ChildReportItem) => sum + c.totalStars, 0) || 0,
+        childCount: res?.totalChildren || 0,
+        totalStars: res?.totalStars || 0,
         avgScore: res?.avgScore || 0,
-        lastLearnTime: res?.childRanking?.[0]?.lastLearnTime || ''
+        activeChildren: res?.activeChildren || 0
       }
-      rankingData.value = res?.childRanking || []
+      rankingData.value = res?.childReports || []
     } catch {
-      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, lastLearnTime: '' }
+      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, activeChildren: 0 }
       rankingData.value = []
     }
     rankingLoading.value = false
   }
 
   const refreshData = () => {
-    if (selectedClassId.value) handleClassChange(selectedClassId.value)
+    if (selectedClassDeptId.value) handleClassChange(selectedClassDeptId.value)
   }
 
   const viewChildReport = (row: ChildReportItem) => {
-    window.open(`#/education/report/child-report?childId=${row.childId}&childName=${row.childName}`, '_self')
+    window.open(`#/education/report/child-report?childId=${row.childId}&childName=${row.childName}&classDeptId=${selectedClassDeptId.value}`, '_self')
   }
 
   const viewDiagnosis = (row: ChildReportItem) => {
-    window.open(`#/education/report/analysis?childId=${row.childId}&childName=${row.childName}`, '_self')
+    window.open(`#/education/report/analysis?childId=${row.childId}&childName=${row.childName}&classDeptId=${selectedClassDeptId.value}`, '_self')
   }
 
   onMounted(() => {

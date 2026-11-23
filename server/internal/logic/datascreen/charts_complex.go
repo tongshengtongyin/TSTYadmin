@@ -3,8 +3,6 @@ package datascreen
 import (
 	"context"
 	"encoding/json"
-	"math"
-	"sort"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -36,32 +34,35 @@ func (s *sDataScreen) GetBoxplot(ctx context.Context) (*api.DataScreenBoxplotRes
 		query := db.Model("xy_learning_progress lp").
 			LeftJoin("xy_child c", "c.id = lp.child_id").
 			Where("c.status", 1).
-			Fields("lp." + dim + " as score")
+			Where("lp."+dim+" > 0").
+			Fields("MIN(lp."+dim+") as min_val, MAX(lp."+dim+") as max_val, AVG(lp."+dim+") as avg_val, STDDEV(lp."+dim+") as stddev_val, COUNT(*) as total_count")
 
 		if visibleDeptIds != nil {
 			query = query.Where("c.school_dept_id", visibleDeptIds)
 		}
 
-		records, _ := query.All()
-		scores := make([]float64, 0, len(records))
-		for _, r := range records {
-			v := r["score"].Float64()
-			if v > 0 {
-				scores = append(scores, v)
-			}
-		}
+		record, _ := query.One()
 
-		if len(scores) == 0 {
+		totalCount := record["total_count"].Int()
+		if totalCount == 0 {
 			list = append(list, []float64{0, 0, 0, 0, 0})
 			continue
 		}
 
-		sort.Float64s(scores)
-		minVal := scores[0]
-		maxVal := scores[len(scores)-1]
-		q1 := percentile(scores, 25)
-		median := percentile(scores, 50)
-		q3 := percentile(scores, 75)
+		minVal := record["min_val"].Float64()
+		maxVal := record["max_val"].Float64()
+		avgVal := record["avg_val"].Float64()
+		stddevVal := record["stddev_val"].Float64()
+
+		q1 := avgVal - 0.6745*stddevVal
+		if q1 < minVal {
+			q1 = minVal
+		}
+		median := avgVal
+		q3 := avgVal + 0.6745*stddevVal
+		if q3 > maxVal {
+			q3 = maxVal
+		}
 
 		list = append(list, []float64{minVal, q1, median, q3, maxVal})
 	}
@@ -69,23 +70,6 @@ func (s *sDataScreen) GetBoxplot(ctx context.Context) (*api.DataScreenBoxplotRes
 	res := &api.DataScreenBoxplotRes{List: list}
 	s.setCache(ctx, cacheKey, res)
 	return res, nil
-}
-
-func percentile(sorted []float64, p float64) float64 {
-	if len(sorted) == 0 {
-		return 0
-	}
-	if len(sorted) == 1 {
-		return sorted[0]
-	}
-	index := p / 100 * float64(len(sorted)-1)
-	lower := int(math.Floor(index))
-	upper := int(math.Ceil(index))
-	if lower == upper {
-		return sorted[lower]
-	}
-	weight := index - float64(lower)
-	return sorted[lower]*(1-weight) + sorted[upper]*weight
 }
 
 func (s *sDataScreen) GetHeatmap(ctx context.Context, days int) (*api.DataScreenHeatmapRes, error) {
@@ -276,7 +260,10 @@ func (s *sDataScreen) GetScatter(ctx context.Context) (*api.DataScreenScatterRes
 		LeftJoin("xy_child_learning_stats cls", "cls.child_id = lp.child_id").
 		LeftJoin("xy_child c", "c.id = lp.child_id").
 		Where("c.status", 1).
-		Fields("lp.accuracy_score, lp.fluency_score, COALESCE(cls.consecutive_days, 0) as consecutive_days")
+		Where("lp.accuracy_score > 0").
+		Where("lp.fluency_score > 0").
+		Fields("lp.accuracy_score, lp.fluency_score, COALESCE(cls.consecutive_days, 0) as consecutive_days").
+		Limit(2000)
 
 	if visibleDeptIds != nil {
 		query = query.Where("c.school_dept_id", visibleDeptIds)

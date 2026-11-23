@@ -250,6 +250,22 @@ export const educationRoutes: AppRouteRecord = {
           { title: '删除', authMark: 'delete' }
         ]
       }
+    },
+    {
+      path: 'registration-code',
+      name: 'RegistrationCode',
+      component: '/education/registration-code',
+      meta: {
+        title: 'menus.education.registrationCode',
+        icon: 'ri:ticket-line',
+        keepAlive: true,
+        roles: ['R_SUPER', 'R_ADMIN'],
+        authList: [
+          { title: '生成', authMark: 'generate' },
+          { title: '批量生成', authMark: 'batchGenerate' },
+          { title: '作废', authMark: 'revoke' }
+        ]
+      }
     }
   ]
 }

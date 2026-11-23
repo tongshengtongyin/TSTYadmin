@@ -16,6 +16,7 @@ var appAuthWhitelist = []string{
 	"/api/v1/auth/child/login-password",
 	"/api/v1/auth/parent/login",
 	"/api/v1/auth/refresh",
+	"/api/v1/auth/register",
 	"/api/v1/admin/ip-blacklist",
 }
 

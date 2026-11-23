@@ -115,9 +115,9 @@
   import ArtRingChart from '@/components/core/charts/art-ring-chart/index.vue'
   import ArtBarChart from '@/components/core/charts/art-bar-chart/index.vue'
   import {
-    fetchGetDataScreenOverview,
-    fetchGetDataScreenRegionRank,
-    fetchGetDataScreenSchoolRank,
+    getDataScreenOverview,
+    getDataScreenRegionRank,
+    getDataScreenSchoolRank,
     type DataScreenOverviewData,
     type RegionRankItem,
     type SchoolRankItem
@@ -155,14 +155,14 @@
 
   const loadOverview = async () => {
     try {
-      const data = await fetchGetDataScreenOverview() as any
+      const data = await getDataScreenOverview() as any
       if (data) Object.assign(overview.value, data)
     } catch { /* ignore */ }
   }
 
   const loadRegionRank = async () => {
     try {
-      const data = await fetchGetDataScreenRegionRank(currentDeptType.value) as any
+      const data = await getDataScreenRegionRank(currentDeptType.value) as any
       if (data?.rankList) {
         regionRankList.value = data.rankList
         const high = data.rankList.filter((r: RegionRankItem) => r.coverageRate >= 50).length
@@ -181,7 +181,7 @@
 
   const loadSchoolRank = async () => {
     try {
-      const data = await fetchGetDataScreenSchoolRank() as any
+      const data = await getDataScreenSchoolRank() as any
       if (data?.rankList) {
         schoolRankList.value = data.rankList
       }

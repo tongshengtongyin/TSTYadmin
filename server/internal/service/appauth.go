@@ -16,6 +16,7 @@ type (
 		ChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ChangePasswordRes, error)
 		ParentChangePassword(ctx context.Context, oldPassword, newPassword, confirmPassword string) (*api.ParentChangePasswordRes, error)
 		GetAccountStatus(ctx context.Context, deviceId string) (*api.AccountStatusRes, error)
+		Register(ctx context.Context, licenseCode, username, password, confirmPassword, fullName, nickname string, gender int, birthDate string) (*api.RegisterRes, error)
 	}
 )
 

@@ -138,7 +138,22 @@
 <script setup lang="ts" name="DataScreenFull">
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { getDataScreenOverview } from '@/api/backend/education/data-screen'
+import {
+  getDataScreenOverview,
+  getDataScreenPie,
+  getDataScreenLine,
+  getDataScreenRadar,
+  getDataScreenBoxplot,
+  getDataScreenMap,
+  getDataScreenHeatmap,
+  getDataScreenFunnel,
+  getDataScreenSankey,
+  getDataScreenBar,
+  getDataScreenScatter,
+  getDataScreenGauge,
+  getDataScreenProgress,
+  getDataScreenTree
+} from '@/api/backend/education/data-screen'
 
 const router = useRouter()
 
@@ -161,6 +176,7 @@ const animatedCompletionRate = ref('0')
 const animatedTotalCourses = ref(0)
 const dataSource = ref('mock')
 const dataLoading = ref(false)
+const apiData = ref<Record<string, any>>({})
 const theme = ref<'warm' | 'blue'>('warm')
 
 const pieChartRef = ref<HTMLElement>()
@@ -180,49 +196,49 @@ const treeChartRef = ref<HTMLElement>()
 function getColorScheme() {
   if (theme.value === 'blue') {
     return {
-      colors: ['#1a5fff', '#4a7fff', '#7aa2ff', '#1890ff', '#2f54eb', '#10239e'],
-      textPrimary: '#1a5fff',
-      textSecondary: '#4a7fff',
+      colors: ['#5b8cff', '#85c3ff', '#a8d4ff', '#4096ff', '#69b1ff', '#2f54eb'],
+      textPrimary: '#2f54eb',
+      textSecondary: '#5b8cff',
       textDark: '#333333',
       axisLine: '#d6e4ff',
       splitLine: '#e6f0ff',
       tooltipBg: 'rgba(240, 245, 255, 0.9)',
-      tooltipBorder: '#1a5fff',
-      cardBorder: 'rgba(26, 95, 255, 0.15)',
-      areaColor: 'rgba(26, 95, 255, 0.08)',
-      geoBorder: 'rgba(26, 95, 255, 0.4)',
-      emphasisArea: 'rgba(26, 95, 255, 0.2)',
-      emphasisBorder: 'rgba(26, 95, 255, 0.8)',
-      lineColor: 'rgba(26, 95, 255, 0.4)',
-      scatterInner: 'rgba(26,95,255,0.9)',
-      scatterOuter: 'rgba(26,95,255,0.3)',
-      scatterShadow: 'rgba(26,95,255,0.5)',
-      scatterLight: 'rgba(26,95,255,0.15)',
-      scatterBorder: '#1a5fff',
-      gaugeColors: [[0.3, '#ff4d4f'], [0.7, '#4a7fff'], [1, '#4a7fff']],
-      gaugePointer: '#1a5fff',
-      gaugeAnchor: '#1a5fff',
-      boxplotFill: 'rgba(26,95,255,0.3)',
-      boxplotBorder: '#1a5fff',
-      splitArea: ['rgba(26,95,255,0.02)', 'rgba(26,95,255,0.05)'],
-      heatmapRange: ['#e6f0ff', '#9bbfff', '#4a7fff', '#1a5fff', '#10239e'],
-      heatmapShadow: 'rgba(26,95,255,0.5)',
-      funnelColors: ['#1a5fff', '#4a7fff', '#7aa2ff', '#1890ff', '#ff4d4f'],
+      tooltipBorder: '#5b8cff',
+      cardBorder: 'rgba(91, 140, 255, 0.15)',
+      areaColor: 'rgba(91, 140, 255, 0.06)',
+      geoBorder: 'rgba(91, 140, 255, 0.3)',
+      emphasisArea: 'rgba(91, 140, 255, 0.15)',
+      emphasisBorder: 'rgba(91, 140, 255, 0.6)',
+      lineColor: 'rgba(91, 140, 255, 0.3)',
+      scatterInner: 'rgba(91,140,255,0.7)',
+      scatterOuter: 'rgba(91,140,255,0.2)',
+      scatterShadow: 'rgba(91,140,255,0.3)',
+      scatterLight: 'rgba(91,140,255,0.1)',
+      scatterBorder: '#5b8cff',
+      gaugeColors: [[0.3, '#ff4d4f'], [0.7, '#85c3ff'], [1, '#85c3ff' ]],
+      gaugePointer: '#5b8cff',
+      gaugeAnchor: '#5b8cff',
+      boxplotFill: 'rgba(91,140,255,0.2)',
+      boxplotBorder: '#5b8cff',
+      splitArea: ['rgba(91,140,255,0.02)', 'rgba(91,140,255,0.04)'],
+      heatmapRange: ['#e6f0ff', '#a8d4ff', '#69b1ff', '#4096ff', '#2f54eb'],
+      heatmapShadow: 'rgba(91,140,255,0.3)',
+      funnelColors: ['#5b8cff', '#85c3ff', '#a8d4ff', '#4096ff', '#ff4d4f'],
       funnelBorder: '#f0f5ff',
-      sankeyLabel: '#1a5fff',
-      scatterRadialInner: 'rgba(26,95,255,0.8)',
-      scatterRadialOuter: 'rgba(26,95,255,0.2)',
-      lineArea1: [{ offset: 0, color: 'rgba(26,95,255,0.4)' }, { offset: 1, color: 'rgba(26,95,255,0.01)' }],
-      lineArea2: [{ offset: 0, color: 'rgba(82,196,26,0.4)' }, { offset: 1, color: 'rgba(82,196,26,0.01)' }],
+      sankeyLabel: '#2f54eb',
+      scatterRadialInner: 'rgba(91,140,255,0.6)',
+      scatterRadialOuter: 'rgba(91,140,255,0.15)',
+      lineArea1: [{ offset: 0, color: 'rgba(91,140,255,0.25)' }, { offset: 1, color: 'rgba(91,140,255,0.01)' }],
+      lineArea2: [{ offset: 0, color: 'rgba(82,196,26,0.25)' }, { offset: 1, color: 'rgba(82,196,26,0.01)' }],
       progressGradients: [
-        ['#1a5fff', '#7aa2ff'],
-        ['#4a7fff', '#9bbfff'],
-        ['#4a7fff', '#9bbfff'],
+        ['#5b8cff', '#a8d4ff'],
+        ['#69b1ff', '#c4dfff'],
+        ['#69b1ff', '#c4dfff'],
         ['#ff4d4f', '#ff7875'],
-        ['#2f54eb', '#7aa2ff']
+        ['#4096ff', '#85c3ff']
       ],
-      progressLabel: '#1a5fff',
-      treeColors: ['#1a5fff', '#4a7fff', '#7aa2ff', '#1890ff', '#2f54eb', '#10239e', '#ff4d4f', '#eb2f96'],
+      progressLabel: '#2f54eb',
+      treeColors: ['#5b8cff', '#85c3ff', '#a8d4ff', '#4096ff', '#69b1ff', '#2f54eb', '#ff4d4f', '#eb2f96'],
       treeBorder: '#f0f5ff',
       treeLevelBorder: '#e6f0ff'
     }
@@ -312,14 +328,42 @@ function handleDataSourceChange(source: string) {
 async function loadRealData() {
   dataLoading.value = true
   try {
-    const overview = await getDataScreenOverview()
-    const data = overview.data || {}
-    totalStudents.value = data.totalStudents || 0
-    totalSchools.value = data.totalSchools || 0
-    totalTeachers.value = data.totalTeachers || 0
-    totalHours.value = data.totalHours || 0
-    completionRate.value = data.completionRate || 0
-    totalCourses.value = data.totalCourses || 0
+    const [
+      overviewRes, pieRes, lineRes, radarRes, boxplotRes,
+      mapRes, heatmapRes, funnelRes, sankeyRes, barRes,
+      scatterRes, gaugeRes, progressRes, treeRes
+    ] = await Promise.all([
+      getDataScreenOverview(),
+      getDataScreenPie(),
+      getDataScreenLine(7),
+      getDataScreenRadar(),
+      getDataScreenBoxplot(),
+      getDataScreenMap(),
+      getDataScreenHeatmap(7),
+      getDataScreenFunnel(),
+      getDataScreenSankey(),
+      getDataScreenBar(7),
+      getDataScreenScatter(),
+      getDataScreenGauge(),
+      getDataScreenProgress(),
+      getDataScreenTree()
+    ])
+
+    apiData.value = {
+      overview: overviewRes, pie: pieRes, line: lineRes, radar: radarRes,
+      boxplot: boxplotRes, map: mapRes, heatmap: heatmapRes, funnel: funnelRes,
+      sankey: sankeyRes, bar: barRes, scatter: scatterRes, gauge: gaugeRes,
+      progress: progressRes, tree: treeRes
+    }
+
+    const o = (overviewRes || {}) as any
+    totalStudents.value = o.childCount || 0
+    totalSchools.value = o.schoolCount || 0
+    totalTeachers.value = o.teacherCount || 0
+    totalHours.value = Math.round((o.totalLearningMinutes || 0) / 60)
+    completionRate.value = o.avgScore || 0
+    totalCourses.value = o.classCount || 0
+
     initAllCharts()
     animateNumbers()
   } catch (e) {
@@ -373,6 +417,14 @@ function getBaseOption() {
 }
 
 function initAllCharts() {
+  const allRefs = [pieChartRef, gaugeChartRef, lineChartRef, radarChartRef, funnelChartRef, boxplotChartRef, mapChartRef, sankeyChartRef, barChartRef, scatterChartRef, heatmapChartRef, progressChartRef, treeChartRef]
+  allRefs.forEach(refItem => {
+    if (refItem.value) {
+      const existing = echarts.getInstanceByDom(refItem.value)
+      if (existing) existing.dispose()
+    }
+  })
+  Object.keys(charts).forEach(key => delete charts[key])
   initPieChart()
   initLineChart()
   initRadarChart()
@@ -394,6 +446,7 @@ function initPieChart() {
   const cs = getColorScheme()
   const chart = echarts.init(pieChartRef.value)
   charts.pie = chart
+  const pieList = dataSource.value === 'api' && apiData.value.pie?.list ? apiData.value.pie.list : null
   chart.setOption({
     ...getBaseOption(),
     color: cs.colors,
@@ -407,7 +460,7 @@ function initPieChart() {
       itemStyle: { borderRadius: 4, borderColor: cs.funnelBorder, borderWidth: 2 },
       label: { show: false },
       emphasis: { label: { show: true, fontSize: 12, fontWeight: 'bold', color: cs.textDark } },
-      data: [
+      data: pieList || [
         { value: 8, name: '西昌市' },
         { value: 6, name: '昭觉县' },
         { value: 4, name: '冕宁县' },
@@ -424,7 +477,10 @@ function initLineChart() {
   const cs = getColorScheme()
   const chart = echarts.init(lineChartRef.value)
   charts.line = chart
-  const hours = ['6:00', '8:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00']
+  const lineList = dataSource.value === 'api' && apiData.value.line?.list ? apiData.value.line.list : null
+  const hours = lineList ? lineList.map((item: any) => `${item.hour}:00`) : ['6:00', '8:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00']
+  const studyTimeData = lineList ? lineList.map((item: any) => item.studyTime) : [120, 480, 860, 320, 750, 920, 580, 340, 120]
+  const activeCountData = lineList ? lineList.map((item: any) => item.activeCount) : [80, 320, 560, 180, 480, 620, 380, 220, 60]
   chart.setOption({
     ...getBaseOption(),
     color: [cs.colors[0], cs.colors[1]],
@@ -438,7 +494,7 @@ function initLineChart() {
         name: '学习时长',
         type: 'line',
         smooth: true,
-        data: [120, 480, 860, 320, 750, 920, 580, 340, 120],
+        data: studyTimeData,
         areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, cs.lineArea1) },
         lineStyle: { width: 2 }
       },
@@ -446,7 +502,7 @@ function initLineChart() {
         name: '活跃人数',
         type: 'line',
         smooth: true,
-        data: [80, 320, 560, 180, 480, 620, 380, 220, 60],
+        data: activeCountData,
         areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, cs.lineArea2) },
         lineStyle: { width: 2 }
       }
@@ -459,11 +515,13 @@ function initRadarChart() {
   const cs = getColorScheme()
   const chart = echarts.init(radarChartRef.value)
   charts.radar = chart
+  const radarList = dataSource.value === 'api' && apiData.value.radar?.list ? apiData.value.radar.list : null
+  const radarNames = radarList ? radarList.map((item: any) => item.name) : ['大一班', '大二班', '大三班']
   chart.setOption({
     ...getBaseOption(),
     color: [cs.colors[0], cs.colors[1], cs.colors[3]],
     tooltip: { backgroundColor: cs.tooltipBg, borderColor: cs.tooltipBorder, textStyle: { color: cs.textDark } },
-    legend: { bottom: 0, textStyle: { color: cs.textSecondary, fontSize: 9 }, itemWidth: 8, itemHeight: 8, itemGap: 6, data: ['大一班', '大二班', '大三班'] },
+    legend: { bottom: 0, textStyle: { color: cs.textSecondary, fontSize: 9 }, itemWidth: 8, itemHeight: 8, itemGap: 6, data: radarNames },
     radar: {
       center: ['50%', '38%'],
       radius: '45%',
@@ -482,7 +540,7 @@ function initRadarChart() {
     },
     series: [{
       type: 'radar',
-      data: [
+      data: radarList || [
         { value: [85, 78, 72, 68, 90, 82], name: '大一班', areaStyle: { opacity: 0.2 } },
         { value: [72, 85, 80, 75, 78, 88], name: '大二班', areaStyle: { opacity: 0.2 } },
         { value: [68, 72, 85, 82, 75, 76], name: '大三班', areaStyle: { opacity: 0.2 } }
@@ -496,6 +554,7 @@ function initBoxplotChart() {
   const cs = getColorScheme()
   const chart = echarts.init(boxplotChartRef.value)
   charts.boxplot = chart
+  const boxplotList = dataSource.value === 'api' && apiData.value.boxplot?.list ? apiData.value.boxplot.list : null
   chart.setOption({
     ...getBaseOption(),
     color: [cs.colors[0]],
@@ -505,7 +564,7 @@ function initBoxplotChart() {
     yAxis: { type: 'value', axisLine: { lineStyle: { color: cs.axisLine } }, axisLabel: { color: cs.textSecondary, fontSize: 10 }, splitLine: { lineStyle: { color: cs.splitLine } } },
     series: [{
       type: 'boxplot',
-      data: [
+      data: boxplotList || [
         [55, 72, 82, 90, 98],
         [48, 65, 78, 85, 95],
         [42, 60, 75, 82, 92],
@@ -540,24 +599,36 @@ function initMapChart() {
         '德昌县': [102.18, 27.40],
         '普格县': [102.54, 27.38]
       }
-      const schoolData = [
-        { name: '西昌市', value: 8 },
-        { name: '昭觉县', value: 6 },
-        { name: '冕宁县', value: 4 },
-        { name: '越西县', value: 3 },
-        { name: '喜德县', value: 2 },
-        { name: '甘洛县', value: 1 },
-        { name: '雷波县', value: 1 },
-        { name: '宁南县', value: 1 },
-        { name: '会理县', value: 1 },
-        { name: '盐源县', value: 1 },
-        { name: '德昌县', value: 1 },
-        { name: '普格县', value: 1 }
-      ]
-      const convertData = (data: any[]) => data.map(item => ({
-        name: item.name,
-        value: [...geoCoords[item.name], item.value]
-      }))
+      const mapApiList = dataSource.value === 'api' && apiData.value.map?.list ? apiData.value.map.list : null
+      let scatterData: any[]
+      if (mapApiList) {
+        scatterData = mapApiList.map((item: any) => ({
+          name: item.name,
+          value: item.value
+        }))
+      } else {
+        const schoolData = [
+          { name: '西昌市', value: 8 },
+          { name: '昭觉县', value: 6 },
+          { name: '冕宁县', value: 4 },
+          { name: '越西县', value: 3 },
+          { name: '喜德县', value: 2 },
+          { name: '甘洛县', value: 1 },
+          { name: '雷波县', value: 1 },
+          { name: '宁南县', value: 1 },
+          { name: '会理县', value: 1 },
+          { name: '盐源县', value: 1 },
+          { name: '德昌县', value: 1 },
+          { name: '普格县', value: 1 }
+        ]
+        scatterData = schoolData.map(item => ({
+          name: item.name,
+          value: [...geoCoords[item.name], item.value]
+        }))
+      }
+      const lineNames = scatterData
+        .map((item: any) => item.name)
+        .filter((name: string) => name !== '西昌市' && geoCoords[name])
       chart.setOption({
         ...getBaseOption(),
         tooltip: {
@@ -612,7 +683,7 @@ function initMapChart() {
               width: 1,
               curveness: 0.2
             },
-            data: Object.keys(geoCoords).filter(name => name !== '西昌市').map(name => ({
+            data: lineNames.map((name: string) => ({
               coords: [geoCoords['西昌市'], geoCoords[name]]
             }))
           },
@@ -620,7 +691,7 @@ function initMapChart() {
             type: 'effectScatter',
             coordinateSystem: 'geo',
             symbol: 'star',
-            data: convertData(schoolData),
+            data: scatterData,
             symbolSize: (d: number[]) => d[2] * 2 + 6,
             rippleEffect: { brushType: 'stroke', scale: 2.5, period: 4 },
             itemStyle: {
@@ -643,7 +714,7 @@ function initMapChart() {
             type: 'scatter',
             coordinateSystem: 'geo',
             symbol: 'star',
-            data: convertData(schoolData),
+            data: scatterData,
             symbolSize: (d: number[]) => d[2] * 2 + 6,
             itemStyle: { color: cs.scatterLight, borderColor: cs.scatterBorder, borderWidth: 1 }
           }
@@ -662,10 +733,15 @@ function initHeatmapChart() {
   charts.heatmap = chart
   const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
   const weeks = ['第1周', '第2周', '第3周', '第4周', '第5周', '第6周']
-  const data: number[][] = []
-  for (let i = 0; i < weeks.length; i++) {
-    for (let j = 0; j < days.length; j++) {
-      data.push([j, i, Math.floor(Math.random() * 100)])
+  const heatmapList = dataSource.value === 'api' && apiData.value.heatmap?.list ? apiData.value.heatmap.list : null
+  let data: number[][] = []
+  if (heatmapList) {
+    data = heatmapList
+  } else {
+    for (let i = 0; i < weeks.length; i++) {
+      for (let j = 0; j < days.length; j++) {
+        data.push([j, i, Math.floor(Math.random() * 100)])
+      }
     }
   }
   chart.setOption({
@@ -698,6 +774,7 @@ function initFunnelChart() {
   const cs = getColorScheme()
   const chart = echarts.init(funnelChartRef.value)
   charts.funnel = chart
+  const funnelList = dataSource.value === 'api' && apiData.value.funnel?.list ? apiData.value.funnel.list : null
   chart.setOption({
     ...getBaseOption(),
     color: cs.funnelColors,
@@ -716,7 +793,7 @@ function initFunnelChart() {
       label: { color: cs.textDark, fontSize: 9 },
       labelLine: { length: 6, lineStyle: { color: cs.axisLine } },
       itemStyle: { borderColor: cs.funnelBorder, borderWidth: 2 },
-      data: [
+      data: funnelList || [
         { value: 3680, name: '注册幼儿' },
         { value: 2950, name: '活跃幼儿' },
         { value: 2100, name: '学习达标' },
@@ -732,6 +809,28 @@ function initSankeyChart() {
   const cs = getColorScheme()
   const chart = echarts.init(sankeyChartRef.value)
   charts.sankey = chart
+  const sankeyApi = dataSource.value === 'api' && apiData.value.sankey ? apiData.value.sankey : null
+  const sankeyData = sankeyApi?.data || [
+    { name: '注册' },
+    { name: '听力训练' },
+    { name: '发音练习' },
+    { name: '词汇学习' },
+    { name: '语法基础' },
+    { name: '互动对话' },
+    { name: '完成课程' },
+    { name: '优秀评价' }
+  ]
+  const sankeyLinks = sankeyApi?.links || [
+    { source: '注册', target: '听力训练', value: 2800 },
+    { source: '注册', target: '发音练习', value: 2200 },
+    { source: '注册', target: '词汇学习', value: 1800 },
+    { source: '听力训练', target: '语法基础', value: 1600 },
+    { source: '发音练习', target: '互动对话', value: 1400 },
+    { source: '词汇学习', target: '语法基础', value: 1000 },
+    { source: '语法基础', target: '完成课程', value: 1200 },
+    { source: '互动对话', target: '完成课程', value: 800 },
+    { source: '完成课程', target: '优秀评价', value: 820 }
+  ]
   chart.setOption({
     ...getBaseOption(),
     tooltip: { trigger: 'item', backgroundColor: cs.tooltipBg, borderColor: cs.tooltipBorder, textStyle: { color: cs.textDark } },
@@ -748,27 +847,8 @@ function initSankeyChart() {
       lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.4 },
       itemStyle: { borderWidth: 0 },
       label: { color: cs.sankeyLabel, fontSize: 11 },
-      data: [
-        { name: '注册' },
-        { name: '听力训练' },
-        { name: '发音练习' },
-        { name: '词汇学习' },
-        { name: '语法基础' },
-        { name: '互动对话' },
-        { name: '完成课程' },
-        { name: '优秀评价' }
-      ],
-      links: [
-        { source: '注册', target: '听力训练', value: 2800 },
-        { source: '注册', target: '发音练习', value: 2200 },
-        { source: '注册', target: '词汇学习', value: 1800 },
-        { source: '听力训练', target: '语法基础', value: 1600 },
-        { source: '发音练习', target: '互动对话', value: 1400 },
-        { source: '词汇学习', target: '语法基础', value: 1000 },
-        { source: '语法基础', target: '完成课程', value: 1200 },
-        { source: '互动对话', target: '完成课程', value: 800 },
-        { source: '完成课程', target: '优秀评价', value: 820 }
-      ]
+      data: sankeyData,
+      links: sankeyLinks
     }]
   })
 }
@@ -778,20 +858,24 @@ function initBarChart() {
   const cs = getColorScheme()
   const chart = echarts.init(barChartRef.value)
   charts.bar = chart
+  const barApi = dataSource.value === 'api' && apiData.value.bar ? apiData.value.bar : null
+  const schoolNames = barApi?.schoolNames || ['西昌A园', '西昌B园', '昭觉园', '冕宁园', '越西园', '喜德园']
+  const studyHours = barApi?.studyHours || [320, 280, 220, 180, 150, 120]
+  const courseCounts = barApi?.courseCounts || [45, 38, 30, 25, 20, 16]
   chart.setOption({
     ...getBaseOption(),
     color: [cs.colors[0], cs.colors[1]],
     tooltip: { trigger: 'axis', backgroundColor: cs.tooltipBg, borderColor: cs.tooltipBorder, textStyle: { color: cs.textDark } },
     legend: { bottom: 0, textStyle: { color: cs.textSecondary, fontSize: 10 }, itemWidth: 8, itemHeight: 8, data: ['学习时长(h)', '完成课程数'] },
     grid: { left: '12%', right: '5%', top: '8%', bottom: '22%' },
-    xAxis: { type: 'category', data: ['西昌A园', '西昌B园', '昭觉园', '冕宁园', '越西园', '喜德园'], axisLine: { lineStyle: { color: cs.axisLine } }, axisLabel: { color: cs.textSecondary, fontSize: 10 } },
+    xAxis: { type: 'category', data: schoolNames, axisLine: { lineStyle: { color: cs.axisLine } }, axisLabel: { color: cs.textSecondary, fontSize: 10 } },
     yAxis: [
       { type: 'value', axisLine: { lineStyle: { color: cs.axisLine } }, axisLabel: { color: cs.textSecondary, fontSize: 10 }, splitLine: { lineStyle: { color: cs.splitLine } } },
       { type: 'value', axisLine: { lineStyle: { color: cs.axisLine } }, axisLabel: { color: cs.textSecondary, fontSize: 10 }, splitLine: { show: false } }
     ],
     series: [
-      { name: '学习时长(h)', type: 'bar', barWidth: '30%', data: [320, 280, 220, 180, 150, 120], itemStyle: { borderRadius: [4, 4, 0, 0] } },
-      { name: '完成课程数', type: 'bar', barWidth: '30%', yAxisIndex: 1, data: [45, 38, 30, 25, 20, 16], itemStyle: { borderRadius: [4, 4, 0, 0] } }
+      { name: '学习时长(h)', type: 'bar', barWidth: '30%', data: studyHours, itemStyle: { borderRadius: [4, 4, 0, 0] } },
+      { name: '完成课程数', type: 'bar', barWidth: '30%', yAxisIndex: 1, data: courseCounts, itemStyle: { borderRadius: [4, 4, 0, 0] } }
     ]
   })
 }
@@ -801,13 +885,16 @@ function initScatterChart() {
   const cs = getColorScheme()
   const chart = echarts.init(scatterChartRef.value)
   charts.scatter = chart
-  const scatterData: number[][] = []
-  for (let i = 0; i < 40; i++) {
-    scatterData.push([
-      Math.floor(Math.random() * 100),
-      Math.floor(Math.random() * 100),
-      Math.floor(Math.random() * 30) + 10
-    ])
+  const scatterList = dataSource.value === 'api' && apiData.value.scatter?.list ? apiData.value.scatter.list : null
+  const scatterData: number[][] = scatterList || []
+  if (!scatterList) {
+    for (let i = 0; i < 40; i++) {
+      scatterData.push([
+        Math.floor(Math.random() * 100),
+        Math.floor(Math.random() * 100),
+        Math.floor(Math.random() * 30) + 10
+      ])
+    }
   }
   chart.setOption({
     ...getBaseOption(),
@@ -830,6 +917,9 @@ function initGaugeChart() {
   const cs = getColorScheme()
   const chart = echarts.init(gaugeChartRef.value)
   charts.gauge = chart
+  const gaugeData = dataSource.value === 'api' && apiData.value.gauge ? apiData.value.gauge : null
+  const gaugeValue = gaugeData ? gaugeData.value : 87.5
+  const gaugeName = gaugeData ? gaugeData.name : '综合评分'
   chart.setOption({
     ...getBaseOption(),
     series: [{
@@ -845,7 +935,7 @@ function initGaugeChart() {
       anchor: { show: true, size: 10, itemStyle: { color: cs.gaugeAnchor } },
       title: { show: true, offsetCenter: [0, '35%'], color: cs.textSecondary, fontSize: 10 },
       detail: { valueAnimation: true, offsetCenter: [0, '60%'], color: cs.textDark, fontSize: 18, fontWeight: 'bold', formatter: '{value}%' },
-      data: [{ value: 87.5, name: '综合评分' }]
+      data: [{ value: gaugeValue, name: gaugeName }]
     }]
   })
 }
@@ -855,6 +945,9 @@ function initProgressChart() {
   const cs = getColorScheme()
   const chart = echarts.init(progressChartRef.value)
   charts.progress = chart
+  const progressList = dataSource.value === 'api' && apiData.value.progress?.list ? apiData.value.progress.list : null
+  const progressNames = progressList ? progressList.map((item: any) => item.name) : ['听力课程', '发音课程', '词汇课程', '语法课程', '互动课程']
+  const progressValues = progressList ? progressList.map((item: any) => item.value) : [92, 85, 78, 65, 88]
   chart.setOption({
     ...getBaseOption(),
     tooltip: { trigger: 'axis', backgroundColor: cs.tooltipBg, borderColor: cs.tooltipBorder, textStyle: { color: cs.textDark }, axisPointer: { type: 'shadow' } },
@@ -862,7 +955,7 @@ function initProgressChart() {
     xAxis: { type: 'value', max: 100, axisLine: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
     yAxis: {
       type: 'category',
-      data: ['听力课程', '发音课程', '词汇课程', '语法课程', '互动课程'],
+      data: progressNames,
       axisLine: { lineStyle: { color: cs.axisLine } },
       axisLabel: { color: cs.textSecondary, fontSize: 11 }
     },
@@ -870,13 +963,10 @@ function initProgressChart() {
       {
         type: 'bar',
         barWidth: 14,
-        data: [
-          { value: 92, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[0][0] }, { offset: 1, color: cs.progressGradients[0][1] }]) } },
-          { value: 85, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[1][0] }, { offset: 1, color: cs.progressGradients[1][1] }]) } },
-          { value: 78, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[2][0] }, { offset: 1, color: cs.progressGradients[2][1] }]) } },
-          { value: 65, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[3][0] }, { offset: 1, color: cs.progressGradients[3][1] }]) } },
-          { value: 88, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[4][0] }, { offset: 1, color: cs.progressGradients[4][1] }]) } }
-        ],
+        data: progressValues.map((val: number, idx: number) => ({
+          value: val,
+          itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: cs.progressGradients[idx % cs.progressGradients.length][0] }, { offset: 1, color: cs.progressGradients[idx % cs.progressGradients.length][1] }]) }
+        })),
         label: { show: true, position: 'right', color: cs.progressLabel, fontSize: 11, formatter: '{c}%' },
         itemStyle: { borderRadius: [0, 7, 7, 0] },
         showBackground: true,
@@ -891,6 +981,19 @@ function initTreeChart() {
   const cs = getColorScheme()
   const chart = echarts.init(treeChartRef.value)
   charts.tree = chart
+  const treeList = dataSource.value === 'api' && apiData.value.tree?.list ? apiData.value.tree.list : null
+  const treeData = treeList
+    ? treeList.map((item: any, idx: number) => ({ name: item.name, value: item.value, itemStyle: { color: cs.treeColors[idx % cs.treeColors.length] } }))
+    : [
+        { name: '西昌A园', value: 320, itemStyle: { color: cs.treeColors[0] } },
+        { name: '西昌B园', value: 280, itemStyle: { color: cs.treeColors[1] } },
+        { name: '昭觉园', value: 220, itemStyle: { color: cs.treeColors[2] } },
+        { name: '冕宁园', value: 180, itemStyle: { color: cs.treeColors[3] } },
+        { name: '越西园', value: 150, itemStyle: { color: cs.treeColors[4] } },
+        { name: '喜德园', value: 120, itemStyle: { color: cs.treeColors[5] } },
+        { name: '甘洛园', value: 80, itemStyle: { color: cs.treeColors[6] } },
+        { name: '其他园所', value: 60, itemStyle: { color: cs.treeColors[7] } }
+      ]
   chart.setOption({
     ...getBaseOption(),
     tooltip: { trigger: 'item', backgroundColor: cs.tooltipBg, borderColor: cs.tooltipBorder, textStyle: { color: cs.textDark } },
@@ -905,16 +1008,7 @@ function initTreeChart() {
         { itemStyle: { borderColor: cs.treeLevelBorder, borderWidth: 0, gapWidth: 2 } },
         { itemStyle: { borderColor: cs.treeBorder, borderWidth: 2, gapWidth: 2 } }
       ],
-      data: [
-        { name: '西昌A园', value: 320, itemStyle: { color: cs.treeColors[0] } },
-        { name: '西昌B园', value: 280, itemStyle: { color: cs.treeColors[1] } },
-        { name: '昭觉园', value: 220, itemStyle: { color: cs.treeColors[2] } },
-        { name: '冕宁园', value: 180, itemStyle: { color: cs.treeColors[3] } },
-        { name: '越西园', value: 150, itemStyle: { color: cs.treeColors[4] } },
-        { name: '喜德园', value: 120, itemStyle: { color: cs.treeColors[5] } },
-        { name: '甘洛园', value: 80, itemStyle: { color: cs.treeColors[6] } },
-        { name: '其他园所', value: 60, itemStyle: { color: cs.treeColors[7] } }
-      ]
+      data: treeData
     }]
   })
 }

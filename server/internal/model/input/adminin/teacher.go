@@ -41,7 +41,7 @@ type TeacherSaveInp struct {
 	TeacherNo    string `p:"teacherNo"    json:"teacherNo"    dc:"教师编号"`
 	FullName     string `p:"fullName"     v:"required#姓名不能为空" json:"fullName" dc:"姓名"`
 	Phone        string `p:"phone"        json:"phone"        dc:"手机号"`
-	Email        string `p:"email"        json:"email"        dc:"邮箱"`
+	Email        string `p:"email"        v:"email#邮箱格式不正确" json:"email"        dc:"邮箱"`
 	AvatarUrl    string `p:"avatarUrl"    json:"avatarUrl"    dc:"头像地址"`
 	Status       int    `p:"status"       d:"1" json:"status" dc:"状态:0禁用,1启用"`
 }

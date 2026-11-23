@@ -135,3 +135,23 @@ type LoginDeviceInfo struct {
 	LastLoginAt int64  `json:"lastLoginAt"`
 	IsCurrent   bool   `json:"isCurrent"`
 }
+
+// ===================== 幼儿注册（许可码） =====================
+
+type RegisterReq struct {
+	g.Meta          `path:"/api/v1/auth/register" method:"post" tags:"AppAuth" summary:"Child register with license code"`
+	LicenseCode     string `json:"licenseCode" v:"required#许可码不能为空"`
+	Username        string `json:"username" v:"required#用户名不能为空"`
+	Password        string `json:"password" v:"required#密码不能为空"`
+	ConfirmPassword string `json:"confirmPassword" v:"required#确认密码不能为空"`
+	FullName        string `json:"fullName" v:"required#姓名不能为空"`
+	Nickname        string `json:"nickname" v:"required#昵称不能为空"`
+	Gender          int    `json:"gender" v:"required|in:0,1,2#性别不能为空|性别值无效"`
+	BirthDate       string `json:"birthDate" v:"required#出生日期不能为空"`
+}
+
+type RegisterRes struct {
+	Success bool   `json:"success"`
+	ChildId uint64 `json:"childId"`
+	Message string `json:"message"`
+}

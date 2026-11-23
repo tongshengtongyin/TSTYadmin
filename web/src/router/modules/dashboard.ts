@@ -1,13 +1,3 @@
-// +----------------------------------------------------------------------
-// | XYGo Admin [ Vue3 + GoFrame 企业级中后台管理系统 ]
-// +----------------------------------------------------------------------
-// | Copyright (c) 2026 大连星韵网络科技有限公司 All rights reserved.
-// +----------------------------------------------------------------------
-// | Licensed ( https://opensource.org/licenses/MIT )
-// +----------------------------------------------------------------------
-// | Author: 喜羊羊 <751300685@qq.com>
-// +----------------------------------------------------------------------
-
 import { AppRouteRecord } from '@/types/router'
 
 export const dashboardRoutes: AppRouteRecord = {
@@ -16,20 +6,8 @@ export const dashboardRoutes: AppRouteRecord = {
   component: '/index/index',
   meta: {
     title: 'menus.dashboard.title',
-    icon: 'ri:pie-chart-line',
+    icon: 'ri:dashboard-line',
     roles: ['R_SUPER', 'R_ADMIN']
   },
-  children: [
-    {
-      path: 'console',
-      name: 'Console',
-      component: '/education/dashboard',
-      meta: {
-        title: 'menus.education.dashboard',
-        icon: 'ri:home-smile-2-line',
-        keepAlive: false,
-        fixedTab: true
-      }
-    }
-  ]
+  children: []
 }

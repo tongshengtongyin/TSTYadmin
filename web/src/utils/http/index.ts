@@ -40,6 +40,8 @@ let isAdminRefreshing = false
 let adminPendingRequests: Array<{ resolve: (value: any) => void; reject: (reason: any) => void; config: any }> = []
 let isMemberRefreshing = false
 let memberPendingRequests: Array<{ resolve: (value: any) => void; reject: (reason: any) => void; config: any }> = []
+let isAppRefreshing = false
+let appPendingRequests: Array<{ resolve: (value: any) => void; reject: (reason: any) => void; config: any }> = []
 
 /** 扩展 AxiosRequestConfig */
 interface ExtendedAxiosRequestConfig extends AxiosRequestConfig {
@@ -77,21 +79,32 @@ function isMemberRequest(url: string): boolean {
   return url.startsWith('/member')
 }
 
+/**
+ * 判断是否为 App 幼儿端接口请求
+ */
+function isAppRequest(url: string): boolean {
+  return url.startsWith('/api/v1')
+}
+
 /** 请求拦截器 */
 axiosInstance.interceptors.request.use(
-  (request: InternalAxiosRequestConfig) => {
+  async (request: InternalAxiosRequestConfig) => {
     const url = request.url || ''
 
     // 根据请求 URL 区分 Token
     if (isMemberRequest(url)) {
-      // 会员接口：使用 Xy-User-Token
       const memberStore = useMemberStore()
       const memberToken = memberStore.getToken()
       if (memberToken) {
         request.headers.set('Xy-User-Token', memberToken)
       }
+    } else if (isAppRequest(url)) {
+      const { useAppUserStore } = await import('@/store/modules/appUser')
+      const appUserStore = useAppUserStore()
+      if (appUserStore.accessToken) {
+        request.headers.set('Authorization', `Bearer ${appUserStore.accessToken}`)
+      }
     } else {
-      // 后台接口：使用 Authorization Bearer
       const { accessToken } = useUserStore()
       if (accessToken) {
         const hasBearer = accessToken.toLowerCase().startsWith('bearer ')
@@ -119,14 +132,15 @@ axiosInstance.interceptors.response.use(
     const errorMsg = msg || message
     const url = response.config.url || ''
     const isMember = isMemberRequest(url)
+    const isApp = isAppRequest(url)
 
     if (code === ApiStatus.success) return response
-    if (code === ApiStatus.kickedOut) handleKickedOutError(errorMsg, isMember)
+    if (code === ApiStatus.kickedOut) handleKickedOutError(errorMsg, isMember, isApp)
 
     if (code === ApiStatus.unauthorized && !isRefreshRequest(response.config)) {
-      const result = await tryTokenRefresh(response.config, isMember)
+      const result = await tryTokenRefresh(response.config, isMember, isApp)
       if (result) return result
-      handleUnauthorizedError(errorMsg, isMember)
+      handleUnauthorizedError(errorMsg, isMember, isApp)
     }
 
     throw createHttpError(errorMsg || $t('httpMsg.requestFailed'), code)
@@ -134,11 +148,12 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const url = error.config?.url || ''
     const isMember = isMemberRequest(url)
+    const isApp = isAppRequest(url)
 
     if ((error.response?.status === 401 || error.response?.status === ApiStatus.unauthorized) && !isRefreshRequest(error.config)) {
-      const result = await tryTokenRefresh(error.config, isMember)
+      const result = await tryTokenRefresh(error.config, isMember, isApp)
       if (result) return result
-      handleUnauthorizedError(undefined, isMember)
+      handleUnauthorizedError(undefined, isMember, isApp)
     }
 
     return Promise.reject(handleError(error))
@@ -151,7 +166,7 @@ function createHttpError(message: string, code: number) {
 }
 
 /** 处理被踢下线错误（SSO单点/管理员强制下线） */
-function handleKickedOutError(message?: string, isMember: boolean = false): never {
+function handleKickedOutError(message?: string, isMember: boolean = false, isApp: boolean = false): never {
   const error = createHttpError(
     message || '您的账号已在其他设备登录，请重新登录',
     ApiStatus.kickedOut
@@ -160,7 +175,6 @@ function handleKickedOutError(message?: string, isMember: boolean = false): neve
   if (!isUnauthorizedErrorShown) {
     isUnauthorizedErrorShown = true
 
-    // 使用 MessageBox 弹窗提示（比普通过期更醒目）
     import('element-plus').then(({ ElMessageBox }) => {
       ElMessageBox.alert(
         message || '您的账号已在其他设备登录，当前会话已失效。',
@@ -169,7 +183,9 @@ function handleKickedOutError(message?: string, isMember: boolean = false): neve
           confirmButtonText: '重新登录',
           type: 'warning',
           callback: () => {
-            if (isMember) {
+            if (isApp) {
+              logOutApp()
+            } else if (isMember) {
               logOutMember()
             } else {
               logOut()
@@ -205,8 +221,17 @@ async function doMemberRefresh(refreshToken: string) {
   return response.data?.data as { accessToken: string; expiresIn: number } | undefined
 }
 
+/** 直接调用 app 幼儿端刷新接口 */
+async function doAppRefresh(refreshToken: string, deviceId: string) {
+  const response = await axiosInstance.post('/api/v1/auth/refresh', { refreshToken, deviceId })
+  return response.data?.data as { accessToken: string; refreshToken: string; tokenExpiresIn: number } | undefined
+}
+
 /** 尝试用 refreshToken 静默刷新，成功则重试原请求 */
-async function tryTokenRefresh(config: any, isMember: boolean): Promise<AxiosResponse | null> {
+async function tryTokenRefresh(config: any, isMember: boolean, isApp: boolean = false): Promise<AxiosResponse | null> {
+  if (isApp) {
+    return tryAppRefresh(config)
+  }
   if (isMember) {
     return tryMemberRefresh(config)
   }
@@ -279,15 +304,52 @@ async function tryMemberRefresh(config: any): Promise<AxiosResponse | null> {
   }
 }
 
+async function tryAppRefresh(config: any): Promise<AxiosResponse | null> {
+  const { useAppUserStore } = await import('@/store/modules/appUser')
+  const appUserStore = useAppUserStore()
+  const rt = appUserStore.refreshToken
+  const did = appUserStore.deviceId
+  if (!rt || !did) return null
+
+  if (isAppRefreshing) {
+    return new Promise((resolve, reject) => {
+      appPendingRequests.push({ resolve, reject, config })
+    })
+  }
+
+  isAppRefreshing = true
+  try {
+    const res = await doAppRefresh(rt, did)
+    if (!res?.accessToken) return null
+
+    appUserStore.setToken(res.accessToken, res.refreshToken)
+    appPendingRequests.forEach(({ resolve, config: c }) => {
+      resolve(axiosInstance.request(c))
+    })
+    appPendingRequests = []
+    return axiosInstance.request(config)
+  } catch {
+    appPendingRequests.forEach(({ reject }) => {
+      reject(new HttpError('refresh failed', ApiStatus.unauthorized))
+    })
+    appPendingRequests = []
+    logOutApp()
+    return null
+  } finally {
+    isAppRefreshing = false
+  }
+}
+
 /** 处理401错误（带防抖） */
-function handleUnauthorizedError(message?: string, isMember: boolean = false): never {
+function handleUnauthorizedError(message?: string, isMember: boolean = false, isApp: boolean = false): never {
   const error = createHttpError(message || $t('httpMsg.unauthorized'), ApiStatus.unauthorized)
 
   if (!isUnauthorizedErrorShown) {
     isUnauthorizedErrorShown = true
 
-    // 根据请求类型决定登出哪个账户
-    if (isMember) {
+    if (isApp) {
+      logOutApp()
+    } else if (isMember) {
       logOutMember()
     } else {
       logOut()
@@ -337,6 +399,18 @@ function logOutMember() {
   setTimeout(() => {
     useMemberStore().logOut()
     setTimeout(() => { memberLogoutPending = false }, UNAUTHORIZED_DEBOUNCE_TIME)
+  }, LOGOUT_DELAY)
+}
+
+/** App 幼儿端退出登录（防重复调用） */
+let appLogoutPending = false
+async function logOutApp() {
+  if (appLogoutPending) return
+  appLogoutPending = true
+  setTimeout(async () => {
+    const { useAppUserStore } = await import('@/store/modules/appUser')
+    await useAppUserStore().logOut()
+    setTimeout(() => { appLogoutPending = false }, UNAUTHORIZED_DEBOUNCE_TIME)
   }, LOGOUT_DELAY)
 }
 
@@ -444,5 +518,8 @@ export const memberRequest = createPrefixedApi('/member')
 
 /** 前台公共请求（前缀 /site） */
 export const siteRequest = createPrefixedApi('/site')
+
+/** App 幼儿端请求（前缀 /api/v1） */
+export const appRequest = createPrefixedApi('/api/v1')
 
 export default api

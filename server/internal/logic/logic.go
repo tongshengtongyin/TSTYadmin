@@ -36,6 +36,7 @@ import (
 	_ "xygo/internal/logic/osssync"
 	_ "xygo/internal/logic/parent"
 	_ "xygo/internal/logic/post"
+	_ "xygo/internal/logic/registrationcode"
 	_ "xygo/internal/logic/reportexport"
 	_ "xygo/internal/logic/school"
 	_ "xygo/internal/logic/session"

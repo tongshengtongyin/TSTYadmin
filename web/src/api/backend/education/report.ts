@@ -64,50 +64,75 @@ export interface DiagnosisResult {
 
 export function fetchGetClassReportList(params: { page?: number; pageSize?: number }) {
   return adminRequest.get<{ list: ClassReportItem[]; total: number }>({
-    url: '/report/class-list',
+    url: '/education/class-report',
     params
   })
 }
 
-export function fetchGetClassReport(classId: number) {
+export function fetchGetClassReport(classDeptId: number) {
   return adminRequest.get<{
+    classDeptId: number
+    className: string
+    totalChildren: number
+    activeChildren: number
+    totalLessons: number
+    totalStars: number
     avgScore: number
-    maxScore: number
-    minScore: number
-    practiceCount: number
-    passRate: number
-    miscallRate: number
-    scoreDistribution: ScoreDistribution[]
-    avgScoreTrend: { date: string; score: number }[]
-    dimensionScores: DimensionScore
-    contentTypeScores: ContentTypeScore[]
-    childRanking: ChildReportItem[]
+    totalMinutes: number
+    childReports: ChildReportItem[]
   }>({
-    url: '/report/class-detail',
-    params: { classId }
+    url: '/education/class-report',
+    params: { classDeptId }
   })
 }
 
 export function fetchGetChildReport(childId: number) {
   return adminRequest.get<{
+    childId: number
     childName: string
-    avatar: string
+    totalLessons: number
     totalStars: number
     avgScore: number
-    practiceCount: number
-    passCount: number
-    lastLearnTime: string
-    dimensionScores: DimensionScore
-    recentPractices: PracticeRecordItem[]
+    totalMinutes: number
+    consecutiveDays: number
+    longestStreakDays: number
+    totalLevelsCompleted: number
+    totalUnitsCompleted: number
+    levelProgress: ReportLevelProgressItem[]
   }>({
-    url: '/report/child-detail',
+    url: '/education/learning-report',
     params: { childId }
   })
 }
 
-export function fetchGetDiagnosis(childId: number) {
-  return adminRequest.get<DiagnosisResult>({
-    url: '/report/diagnosis',
-    params: { childId }
+export interface ReportLevelProgressItem {
+  levelId: number
+  levelName: string
+  unitId: number
+  unitName: string
+  status: string
+  bestScore: number
+  bestStars: number
+}
+
+export function fetchGetDiagnosis(classId: number, childId: number) {
+  return adminRequest.get<{
+    childId: number
+    childName: string
+    avatarUrl: string
+    latestScore: number
+    avgScore: number
+    totalAttempts: number
+    passedCount: number
+    totalStars: number
+    accuracyScore: number
+    fluencyScore: number
+    toneScore: number
+    phoneScore: number
+    integrityScore: number
+    diagnosisTags: string[]
+    suggestion: string
+  }>({
+    url: `/report/class/${classId}/child/${childId}/diagnosis`
   })
 }

@@ -1,28 +1,28 @@
 <template>
   <div class="education-dashboard">
     <ElRow :gutter="20" class="mb-4">
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:school-line" iconStyle="bg-blue-500" title="学校" :count="stats.schoolCount" description="启用学校数" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:baby-line" iconStyle="bg-pink-500" title="幼儿" :count="stats.childCount" description="启用幼儿数" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:flashlight-line" iconStyle="bg-green-500" title="活跃幼儿" :count="stats.activeChildCount" description="近30天活跃" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:percent-line" iconStyle="bg-orange-500" title="覆盖率" :count="stats.coverageRate" description="活跃覆盖率(%)" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:time-line" iconStyle="bg-cyan-500" title="平均时长" :count="stats.avgLearningMinutes" description="人均学习分钟" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:star-line" iconStyle="bg-yellow-500" title="总星星" :count="stats.totalStars" description="累计获得" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:user-star-line" iconStyle="bg-purple-500" title="教师" :count="stats.teacherCount" description="启用教师数" />
       </ElCol>
-      <ElCol :xs="12" :sm="12" :md="6" :lg="3">
+      <ElCol :xs="12" :sm="12" :md="6" :lg="6">
         <ArtStatsCard icon="ri:parent-line" iconStyle="bg-indigo-500" title="家长" :count="stats.parentCount" description="启用家长数" />
       </ElCol>
     </ElRow>
@@ -117,10 +117,7 @@
   import ArtHBarChart from '@/components/core/charts/art-h-bar-chart/index.vue'
   import { fetchGetEducationStats } from '@/api/backend/education/stats'
   import { fetchGetDashboardIndex, type DashboardStatsData, type QuickEntryItem } from '@/api/backend/education/dashboard'
-  import { fetchGetSchoolList } from '@/api/backend/education/school'
-  import { fetchGetChildList } from '@/api/backend/education/child'
   import { fetchGetLearningUnitList } from '@/api/backend/education/learning-unit'
-  import { fetchGetLearningLessonList } from '@/api/backend/education/learning-lesson'
   import type { LineDataItem, PieDataItem } from '@/types/component/chart'
 
   defineOptions({ name: 'EducationDashboard' })
@@ -168,9 +165,6 @@
   const unitLevelXAxis = ref<string[]>([])
   const unitLevelData = ref<number[]>([])
 
-  const schoolTypeMap: Record<string, number> = { kindergarten: 0, nursery: 1, preschool: 2 }
-  const contentTypeMap: Record<string, number> = { pinyin: 0, character: 1, word: 2, sentence: 3, story: 4 }
-
   const navigateTo = (path: string) => {
     router.push(path)
   }
@@ -187,52 +181,30 @@
     try {
       const data = await fetchGetEducationStats() as any
       if (data) {
-        Object.assign(stats.value, data)
+        if (data.schoolCount !== undefined) stats.value.schoolCount = data.schoolCount
+        if (data.childCount !== undefined) stats.value.childCount = data.childCount
+        if (data.activeChildCount !== undefined) stats.value.activeChildCount = data.activeChildCount
+        if (data.teacherCount !== undefined) stats.value.teacherCount = data.teacherCount
+        if (data.classCount !== undefined) stats.value.classCount = data.classCount
+        if (data.parentCount !== undefined) stats.value.parentCount = data.parentCount
+        if (data.coverageRate !== undefined) stats.value.coverageRate = data.coverageRate
+        if (data.avgLearningMinutes !== undefined) stats.value.avgLearningMinutes = data.avgLearningMinutes
+        if (data.totalStars !== undefined) stats.value.totalStars = data.totalStars
+        if (data.pendingAuditCount !== undefined) stats.value.pendingAuditCount = data.pendingAuditCount
+        if (data.genderDist) {
+          genderDistData.value = data.genderDist
+        }
+        if (data.schoolTypeDist) {
+          schoolTypeXAxis.value = data.schoolTypeDist.map((item: any) => item.name)
+          schoolTypeData.value = data.schoolTypeDist.map((item: any) => item.value || 0)
+        }
+        if (data.contentTypeDist) {
+          contentTypeData.value = data.contentTypeDist
+        }
+        if (data.learningTrend) {
+          learningTrendData.value = data.learningTrend
+        }
       }
-    } catch { /* ignore */ }
-
-    try {
-      const schoolRes = await fetchGetSchoolList({ page: 1, pageSize: 100 }) as any
-      const schoolList = schoolRes?.list || []
-      const typeCounts = [0, 0, 0]
-      schoolList.forEach((s: any) => {
-        const idx = schoolTypeMap[s.schoolType]
-        if (idx !== undefined) typeCounts[idx]++
-      })
-      schoolTypeData.value = typeCounts
-    } catch { /* ignore */ }
-
-    try {
-      const childRes = await fetchGetChildList({ page: 1, pageSize: 100 }) as any
-      const childList = childRes?.list || []
-      const genderCounts = [0, 0, 0]
-      childList.forEach((c: any) => {
-        if (c.gender === 1) genderCounts[0]++
-        else if (c.gender === 2) genderCounts[1]++
-        else genderCounts[2]++
-      })
-      genderDistData.value = [
-        { value: genderCounts[0], name: '男' },
-        { value: genderCounts[1], name: '女' },
-        { value: genderCounts[2], name: '未知' }
-      ]
-    } catch { /* ignore */ }
-
-    try {
-      const lessonRes = await fetchGetLearningLessonList({ page: 1, pageSize: 100 }) as any
-      const lessonList = lessonRes?.list || []
-      const contentCounts = [0, 0, 0, 0, 0]
-      lessonList.forEach((l: any) => {
-        const idx = contentTypeMap[l.contentType]
-        if (idx !== undefined) contentCounts[idx]++
-      })
-      contentTypeData.value = [
-        { value: contentCounts[0], name: '拼音' },
-        { value: contentCounts[1], name: '汉字' },
-        { value: contentCounts[2], name: '词语' },
-        { value: contentCounts[3], name: '句子' },
-        { value: contentCounts[4], name: '故事' }
-      ]
     } catch { /* ignore */ }
 
     try {

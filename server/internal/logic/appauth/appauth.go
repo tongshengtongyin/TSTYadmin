@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -537,4 +538,93 @@ func ParseAppToken(ctx context.Context, token string) (*AppClaims, error) {
 func IsTokenBlacklisted(ctx context.Context, token string) bool {
 	s := &sAppAuth{}
 	return s.isBlacklisted(ctx, token)
+}
+
+func (s *sAppAuth) Register(ctx context.Context, licenseCode, username, password, confirmPassword, fullName, nickname string, gender int, birthDate string) (*api.RegisterRes, error) {
+	if password != confirmPassword {
+		return nil, gerror.NewCode(consts.CodePasswordNotMatch, "两次输入的密码不一致")
+	}
+	if len(password) < 6 || len(password) > 20 {
+		return nil, gerror.NewCode(consts.CodePasswordFormatError, "密码长度应为6-20位")
+	}
+
+	var regCode *entity.RegistrationCode
+	err := dao.RegistrationCode.Ctx(ctx).Where("code", licenseCode).LockUpdate().Scan(&regCode)
+	if err != nil {
+		return nil, err
+	}
+	if regCode == nil {
+		return nil, gerror.NewCode(consts.CodeLicenseNotFound, "许可码不存在")
+	}
+
+	now := time.Now().Unix()
+	if regCode.Status == "used" {
+		return nil, gerror.NewCode(consts.CodeLicenseUsed, "许可码已被使用")
+	}
+	if regCode.Status == "revoked" {
+		return nil, gerror.NewCode(consts.CodeLicenseRevoked, "许可码已作废")
+	}
+	if regCode.Status == "expired" || (regCode.ExpireTime > 0 && regCode.ExpireTime < now) {
+		return nil, gerror.NewCode(consts.CodeLicenseExpired, "许可码已过期")
+	}
+
+	childCount, err := dao.Child.Ctx(ctx).Where("username", username).Count()
+	if err != nil {
+		return nil, err
+	}
+	if childCount > 0 {
+		return nil, gerror.NewCode(consts.CodeUserAlreadyExist, "用户名已存在")
+	}
+
+	birthDateTime, err := gtime.StrToTime(birthDate)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeParamFormatError, "出生日期格式错误")
+	}
+
+	newHash, err := hashPassword(password)
+	if err != nil {
+		return nil, gerror.NewCode(consts.CodeServerError, "密码加密失败")
+	}
+
+	var newChildId int64
+	err = g.DB().Ctx(ctx).Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
+		result, err := tx.Model("xy_child").Ctx(ctx).Data(g.Map{
+			"username":       username,
+			"password_hash":  newHash,
+			"full_name":      fullName,
+			"nickname":       nickname,
+			"gender":         gender,
+			"birth_date":     birthDateTime,
+			"status":         1,
+			"class_dept_id":  0,
+			"school_dept_id": 0,
+			"create_by":      0,
+			"create_time":    now,
+			"update_time":    now,
+		}).Insert()
+		if err != nil {
+			return err
+		}
+		newChildId, err = result.LastInsertId()
+		if err != nil {
+			return err
+		}
+
+		_, err = tx.Model("xy_registration_code").Ctx(ctx).Data(g.Map{
+			"status":           "used",
+			"used_by_child_id": newChildId,
+			"used_at":          now,
+			"update_time":      now,
+		}).Where("id", regCode.Id).Update()
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &api.RegisterRes{
+		Success: true,
+		ChildId: uint64(newChildId),
+		Message: "注册成功",
+	}, nil
 }

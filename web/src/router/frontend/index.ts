@@ -108,25 +108,25 @@ export const frontendRoutes: AppRouteRecordRaw[] = [
       //   component: () => import('@/views/frontend/community/search.vue'),
       //   meta: { title: '搜索结果' }
       // },
-      // 会员登录
+      // 幼儿登录
       {
         path: 'user/login',
-        name: 'MemberLogin',
-        component: () => import('@/views/frontend/member/login.vue'),
+        name: 'AppLogin',
+        component: () => import('@/views/frontend/app/login.vue'),
         meta: { title: '登录' }
       },
-      // 会员注册
+      // 注册提示页
       {
         path: 'user/register',
-        name: 'MemberRegister',
-        component: () => import('@/views/frontend/member/register.vue'),
+        name: 'AppRegister',
+        component: () => import('@/views/frontend/app/register.vue'),
         meta: { title: '注册' }
       },
-      // 用户中心
+      // 幼儿用户中心
       {
         path: 'user',
-        name: 'MemberCenter',
-        component: () => import('@/views/frontend/member/center.vue'),
+        name: 'AppCenter',
+        component: () => import('@/views/frontend/app/center.vue'),
         meta: { title: '用户中心', requiresAuth: true }
       },
     ]

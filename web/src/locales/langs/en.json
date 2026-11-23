@@ -47,20 +47,20 @@
       "docs": "Docs"
     },
     "home": {
-      "subtitle": "Next-Gen Enterprise Admin System",
-      "description": "A modern admin system built with Vue3 + TypeScript + GoFrame, providing out-of-the-box development experience",
+      "subtitle": "TongShengTongYin Preschool Education Platform",
+      "description": "Scientific voice assessment for every child's confident speech",
       "getStarted": "Get Started",
       "viewDocs": "View Docs",
       "features": {
         "title": "Core Features",
-        "subtitle": "Efficient development tools for developers",
+        "subtitle": "Focused on children's voice development assessment and education management",
         "fast": {
-          "title": "Rapid Development",
-          "desc": "Based on modern tech stack with rich component library and dev tools to boost productivity"
+          "title": "Scientific Assessment",
+          "desc": "Professional voice assessment system to precisely track children's phonetic development progress"
         },
         "secure": {
           "title": "Secure & Reliable",
-          "desc": "Built-in permission management system with fine-grained access control for data security"
+          "desc": "Built-in permission management system to protect children's data and education information"
         },
         "beautiful": {
           "title": "Beautiful Design",
@@ -68,18 +68,18 @@
         },
         "extensible": {
           "title": "Flexible Extension",
-          "desc": "Plugin-based architecture with hot-pluggable modules to handle various business needs"
+          "desc": "Modular architecture with configurable learning units, levels, and lessons"
         }
       },
       "stats": {
-        "users": "Active Users",
-        "plugins": "Plugins",
+        "users": "Active Children",
+        "plugins": "Learning Modules",
         "uptime": "Uptime",
         "support": "Support"
       },
       "cta": {
         "title": "Ready to get started?",
-        "desc": "Experience the powerful admin system now and accelerate your project development",
+        "desc": "Experience the TongShengTongYin preschool education platform now",
         "button": "Start Free"
       }
     },
@@ -331,26 +331,14 @@
       "title": "Outside"
     },
     "dashboard": {
-      "title": "Dashboard",
-      "console": "Console",
-      "analysis": "Learning Analysis",
-      "dataview": "Data View"
+      "title": "Dashboard"
     },
-
     "system": {
       "title": "System Settings",
       "user": "User Manage",
       "role": "Role Manage",
       "userCenter": "User Center",
-      "menu": "Menu Manage",
-      "nested": "Nested Menu",
-      "menu1": "Menu 1",
-      "menu2": "Menu 2",
-      "menu21": "Menu 2-1",
-      "menu3": "Menu 3",
-      "menu31": "Menu 3-1",
-      "menu32": "Menu 3-2",
-      "menu321": "Menu 3-2-1"
+      "menu": "Menu Manage"
     },
     "safeguard": {
       "title": "Safeguard",
@@ -391,7 +379,8 @@
       "homework": "Homework",
       "dataScreen": "Data Screen",
       "reportExport": "Report Export",
-      "experience": "Experience"
+      "experience": "Experience",
+      "registrationCode": "Registration Code"
     }
   },
   "table": {

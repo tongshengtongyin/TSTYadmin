@@ -2,10 +2,12 @@ package service
 
 import (
 	"context"
+
+	api "xygo/api/admin"
 )
 
 type IEducationStats interface {
-	GetStats(ctx context.Context) (stats interface{}, err error)
+	GetStats(ctx context.Context) (res *api.EducationStatsRes, err error)
 }
 
 var educationStatsService IEducationStats

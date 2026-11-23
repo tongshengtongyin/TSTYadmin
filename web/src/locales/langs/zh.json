@@ -47,39 +47,39 @@
       "docs": "文档"
     },
     "home": {
-      "subtitle": "新一代企业级管理系统",
-      "description": "基于 Vue3 + TypeScript + GoFrame 构建的现代化后台管理系统，提供开箱即用的开发体验",
+      "subtitle": "童声同音学前教育管理平台",
+      "description": "科学评估幼儿语音发展，助力每颗童心自信发声",
       "getStarted": "开始使用",
       "viewDocs": "查看文档",
       "features": {
         "title": "核心特性",
-        "subtitle": "为开发者打造的高效开发工具",
+        "subtitle": "专注幼儿语音发展评估与教育管理",
         "fast": {
-          "title": "极速开发",
-          "desc": "基于现代化技术栈，提供丰富的组件库和开发工具，让开发效率倍增"
+          "title": "科学评估",
+          "desc": "基于专业语音评估体系，精准追踪幼儿拼音语音发展进度"
         },
         "secure": {
           "title": "安全可靠",
-          "desc": "内置完善的权限管理系统，支持细粒度的访问控制，保障数据安全"
+          "desc": "内置完善的权限管理系统，保障幼儿数据与教育信息安全"
         },
         "beautiful": {
           "title": "精美设计",
-          "desc": "专业的 UI 设计，支持主题定制和暗黑模式，带来极致的视觉体验"
+          "desc": "专业的界面设计，支持主题定制和暗黑模式，带来极致的视觉体验"
         },
         "extensible": {
           "title": "灵活扩展",
-          "desc": "插件化架构设计，支持模块热插拔，轻松应对各种业务需求"
+          "desc": "模块化架构设计，支持学习单元、关卡、课程的灵活配置"
         }
       },
       "stats": {
-        "users": "活跃用户",
-        "plugins": "插件数量",
+        "users": "活跃幼儿",
+        "plugins": "学习模块",
         "uptime": "稳定运行",
         "support": "技术支持"
       },
       "cta": {
         "title": "准备好开始了吗？",
-        "desc": "立即体验强大的后台管理系统，加速您的项目开发",
+        "desc": "立即体验童声同音学前教育管理平台，助力幼儿语音发展",
         "button": "免费开始"
       }
     },
@@ -331,26 +331,14 @@
       "title": "内嵌页面"
     },
     "dashboard": {
-      "title": "仪表盘",
-      "console": "工作台",
-      "analysis": "学习分析",
-      "dataview": "数据看板"
+      "title": "仪表盘"
     },
-
     "system": {
       "title": "系统管理",
       "user": "用户管理",
       "role": "角色管理",
       "userCenter": "个人中心",
-      "menu": "菜单管理",
-      "nested": "嵌套菜单",
-      "menu1": "菜单1",
-      "menu2": "菜单2",
-      "menu21": "菜单2-1",
-      "menu3": "菜单3",
-      "menu31": "菜单3-1",
-      "menu32": "菜单3-2",
-      "menu321": "菜单3-2-1"
+      "menu": "菜单管理"
     },
     "safeguard": {
       "title": "运维管理",
@@ -391,7 +379,8 @@
       "homework": "作业管理",
       "dataScreen": "数据大屏",
       "reportExport": "报表导出",
-      "experience": "体验模块"
+      "experience": "体验模块",
+      "registrationCode": "许可码管理"
     }
   },
   "table": {

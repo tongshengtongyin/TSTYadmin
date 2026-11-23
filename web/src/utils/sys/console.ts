@@ -9,12 +9,9 @@
 // +----------------------------------------------------------------------
 
 const asciiArt = `
-\x1b[32m欢迎使用 XYGo Admin！
+\x1b[32m欢迎使用 童声同音！
 \x1b[0m
-\x1b[36m基于 Vue3 + GoFrame 的开源中后台管理框架，如果觉得不错请到 GitHub 点个 Star！
-\x1b[0m
-\x1b[33mGitHub: https://github.com/z312193608/xygo-admin
-\x1b[33mGitee:  https://gitee.com/a751300685a/xygo-admin
+\x1b[36m科学评估幼儿语音发展，助力每颗童心自信发声
 \x1b[0m
 `
 

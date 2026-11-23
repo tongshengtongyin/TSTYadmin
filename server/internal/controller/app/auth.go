@@ -39,3 +39,7 @@ func (c *ControllerV1) AccountStatus(ctx context.Context, req *api.AccountStatus
 	deviceId := ""
 	return service.AppAuth().GetAccountStatus(ctx, deviceId)
 }
+
+func (c *ControllerV1) Register(ctx context.Context, req *api.RegisterReq) (res *api.RegisterRes, err error) {
+	return service.AppAuth().Register(ctx, req.LicenseCode, req.Username, req.Password, req.ConfirmPassword, req.FullName, req.Nickname, req.Gender, req.BirthDate)
+}

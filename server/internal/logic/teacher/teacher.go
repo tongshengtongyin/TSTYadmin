@@ -3,7 +3,10 @@ package teacher
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/crypto/gmd5"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/util/grand"
 
 	"xygo/internal/consts"
 	"xygo/internal/dao"
@@ -163,6 +166,40 @@ func (s *sTeacher) Save(ctx context.Context, in *adminin.TeacherSaveInp) (uint64
 		if err != nil {
 			return 0, err
 		}
+
+		username := in.Phone
+		if username == "" {
+			username = in.TeacherNo
+		}
+		if username == "" {
+			username = "teacher_" + g.NewVar(lastId).String()
+		}
+
+		existCount, _ := dao.AdminUser.Ctx(ctx).Where("username", username).Count()
+		if existCount > 0 {
+			username = "teacher_" + g.NewVar(lastId).String()
+		}
+
+		salt := grand.S(6)
+		defaultPassword := "123456"
+		passwordHash := gmd5.MustEncryptString(defaultPassword + salt)
+
+		adminData := g.Map{
+			"username":    username,
+			"nickname":    in.FullName,
+			"real_name":   in.FullName,
+			"password":    passwordHash,
+			"salt":        salt,
+			"mobile":      in.Phone,
+			"email":       in.Email,
+			"dept_id":     in.SchoolDeptId,
+			"status":      1,
+			"is_super":    0,
+			"create_time": now,
+			"update_time": now,
+		}
+		_, _ = dao.AdminUser.Ctx(ctx).Data(adminData).Insert()
+
 		return uint64(lastId), nil
 	}
 

@@ -19,17 +19,5 @@ export const dashboardRoutes: AppRouteRecord = {
     icon: 'ri:dashboard-line',
     roles: ['R_SUPER', 'R_ADMIN']
   },
-  children: [
-    {
-      path: 'console',
-      name: 'Console',
-      component: '/education/dashboard',
-      meta: {
-        title: 'menus.education.dashboard',
-        icon: 'ri:home-smile-2-line',
-        keepAlive: false,
-        fixedTab: true
-      }
-    }
-  ]
+  children: []
 }

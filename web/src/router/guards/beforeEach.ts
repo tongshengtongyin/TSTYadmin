@@ -40,7 +40,7 @@ import { nextTick } from 'vue'
 import NProgress from 'nprogress'
 import { useSettingStore } from '@/store/modules/setting'
 import { useUserStore } from '@/store/modules/user'
-import { useMemberStore } from '@/store/modules/member'
+import { useAppUserStore } from '@/store/modules/appUser'
 import { useMenuStore } from '@/store/modules/menu'
 import { setWorktab } from '@/utils/navigation'
 import { setPageTitle } from '@/utils/router'
@@ -263,20 +263,20 @@ function handleLoginStatus(
   userStore: ReturnType<typeof useUserStore>,
   next: NavigationGuardNext
 ): boolean {
-  // 1. Frontend 门户路由特殊处理（使用 memberStore）
+  // 1. Frontend 门户路由特殊处理（使用 appUserStore）
   if (isFrontendRoute(to)) {
-    const memberStore = useMemberStore()
+    const appUserStore = useAppUserStore()
 
-    // 已登录会员访问登录/注册页时，重定向到用户中心（避免重复登录）
-    const memberAuthPages = ['/user/login', '/user/register']
-    if (memberAuthPages.includes(to.path) && memberStore.isLogin) {
+    // 已登录用户访问登录/注册页时，重定向到用户中心（避免重复登录）
+    const authPages = ['/user/login', '/user/register']
+    if (authPages.includes(to.path) && appUserStore.getIsLogin) {
       const redirect = (to.query.redirect as string) || '/user'
       next({ path: redirect, replace: true })
       return false
     }
 
-    // 如果需要登录验证但会员未登录，跳转到前台登录页
-    if (requiresAuth(to) && !memberStore.isLogin) {
+    // 如果需要登录验证但用户未登录，跳转到前台登录页
+    if (requiresAuth(to) && !appUserStore.getIsLogin) {
       next({
         path: '/user/login',
         query: { redirect: to.fullPath }
@@ -299,7 +299,7 @@ function handleLoginStatus(
     if (userStore.isLogin) {
       // 已登录，重定向到后台首页
       const { homePath } = useCommon()
-      const redirect = (to.query.redirect as string) || homePath.value || `${ADMIN_BASE_PATH}/dashboard/console`
+      const redirect = (to.query.redirect as string) || homePath.value || `${ADMIN_BASE_PATH}/education/dashboard`
       next({ path: redirect, replace: true })
       return false
     }
@@ -375,7 +375,7 @@ async function handleDynamicRoutes(
     const { path: validatedPath, hasPermission } = RoutePermissionValidator.validatePath(
       to.path,
       prefixedMenuList,
-      homePath.value || `${ADMIN_BASE_PATH}/dashboard/console`
+homePath.value || `${ADMIN_BASE_PATH}/education/dashboard`
     )
 
     // 初始化成功，重置进行中标记

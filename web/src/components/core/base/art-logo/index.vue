@@ -22,7 +22,7 @@
 <script setup lang="ts">
   import { useSiteStore } from '@/store/modules/site'
   import { useMediaDisplayUrl } from '@/utils/media-url'
-  import defaultLogo from '@imgs/common/logo.webp'
+  const defaultLogo = '/assets/images/logo/favicon.png'
 
   defineOptions({ name: 'ArtLogo' })
 

@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/crypto/bcrypt"
 
 	"xygo/internal/consts"
 	"xygo/internal/dao"
@@ -219,6 +221,20 @@ func (s *sChild) Save(ctx context.Context, in *adminin.ChildSaveInp) (uint64, er
 				Where("dept_id", in.ClassDeptId).
 				Increment("current_students", 1)
 		}
+
+		defaultPassword := "123456"
+		passwordHash, _ := bcrypt.GenerateFromPassword([]byte(defaultPassword), bcrypt.DefaultCost)
+		parentData := g.Map{
+			"child_id":      uint64(lastId),
+			"full_name":     in.FullName + "家长",
+			"password_hash": string(passwordHash),
+			"relationship":  "家长",
+			"audit_status":  1,
+			"status":        1,
+			"create_time":   now,
+			"update_time":   now,
+		}
+		_, _ = dao.Parent.Ctx(ctx).Data(parentData).Insert()
 
 		return uint64(lastId), nil
 	}
