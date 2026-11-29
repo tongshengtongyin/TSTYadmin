@@ -23,10 +23,7 @@
         :data="currentData"
         @submit="handleDialogSubmit"
       />
-      <ChildProgressDrawer
-        v-model="progressDrawerVisible"
-        :child-id="progressChildId"
-      />
+      <ChildProgressDrawer v-model="progressDrawerVisible" :child-id="progressChildId" />
     </ElCard>
   </div>
 </template>
@@ -35,7 +32,12 @@
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { useAuth } from '@/hooks/core/useAuth'
-  import { fetchGetChildList, fetchSaveChild, fetchDeleteChild, type ChildListItem } from '@/api/backend/education/child'
+  import {
+    fetchGetChildList,
+    fetchSaveChild,
+    fetchDeleteChild,
+    type ChildListItem
+  } from '@/api/backend/education/child'
   import ChildSearch from './modules/child-search.vue'
   import ChildDialog from './modules/child-dialog.vue'
   import ChildProgressDrawer from './modules/child-progress-drawer.vue'
@@ -89,13 +91,27 @@
           prop: 'avatarUrl',
           label: '头像',
           width: 70,
-          formatter: (row: ChildListItem) =>
-            h(ElImage, {
-              class: 'size-8 rounded-full',
-              src: row.avatarUrl,
-              previewSrcList: row.avatarUrl ? [row.avatarUrl] : [],
-              previewTeleported: true
-            })
+          formatter: (row: ChildListItem) => {
+            if (row.avatarUrl) {
+              return h(ElImage, {
+                class: 'size-8 rounded-full',
+                src: row.avatarUrl,
+                previewSrcList: [row.avatarUrl],
+                previewTeleported: true
+              })
+            }
+            // 无头像：用"名"生成文字头像（姓除外，两字取末字，三字及以上取末两字）
+            const name = row.fullName || ''
+            const given = name.length > 2 ? name.slice(-2) : name.slice(1)
+            return h(
+              'div',
+              {
+                class:
+                  'size-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs select-none'
+              },
+              () => given || '?'
+            )
+          }
         },
         { prop: 'fullName', label: '姓名', width: 100 },
         { prop: 'nickname', label: '昵称', width: 100 },
@@ -127,19 +143,26 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 210,
+          width: 150,
           fixed: 'right',
           formatter: (row: ChildListItem) =>
-            h('div', { class: 'flex items-center gap-1' }, [
-              h(ElButton, {
-                size: 'small',
-                type: 'primary',
-                link: true,
-                onClick: () => showProgress(row)
-              }, () => '学习进度'),
-              hasAuth('edit') ? h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }) : null,
-              hasAuth('delete') ? h(ArtButtonTable, { type: 'delete', onClick: () => deleteChild(row) }) : null
-            ].filter(Boolean))
+            h(
+              'div',
+              { class: 'flex items-center gap-1' },
+              [
+                h(ArtButtonTable, {
+                  icon: 'ri:bar-chart-line',
+                  iconClass: 'bg-theme/12 text-theme',
+                  onClick: () => showProgress(row)
+                }),
+                hasAuth('edit')
+                  ? h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) })
+                  : null,
+                hasAuth('delete')
+                  ? h(ArtButtonTable, { type: 'delete', onClick: () => deleteChild(row) })
+                  : null
+              ].filter(Boolean)
+            )
         }
       ]
     }
@@ -158,7 +181,9 @@
   const showDialog = (type: DialogType, row?: ChildListItem) => {
     dialogType.value = type
     currentData.value = row || {}
-    nextTick(() => { dialogVisible.value = true })
+    nextTick(() => {
+      dialogVisible.value = true
+    })
   }
 
   const deleteChild = async (row: ChildListItem) => {

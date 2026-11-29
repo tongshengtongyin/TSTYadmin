@@ -1,83 +1,83 @@
 <template>
   <div class="report-page art-full-height">
-    <ElCard shadow="never" class="art-table-card">
-      <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData">
-        <template #left>
-          <ElSpace wrap>
-            <ElSelect v-model="selectedClassDeptId" placeholder="选择班级" clearable style="width: 200px" @change="handleClassChange">
-              <ElOption v-for="item in classList" :key="item.id" :label="item.deptName || item.className || `班级${item.id}`" :value="item.deptId" />
-            </ElSelect>
-          </ElSpace>
-        </template>
-      </ArtTableHeader>
-
-      <div v-if="selectedClassDeptId" class="report-overview">
-        <ElRow :gutter="20" class="mb-4">
-          <ElCol :span="6">
-            <div class="art-card p-4">
-              <p class="text-sm text-gray-500">班级人数</p>
-              <p class="text-2xl font-bold mt-2">{{ overview.childCount }}</p>
-            </div>
-          </ElCol>
-          <ElCol :span="6">
-            <div class="art-card p-4">
-              <p class="text-sm text-gray-500">总星星数</p>
-              <p class="text-2xl font-bold mt-2 text-warning">{{ overview.totalStars }}</p>
-            </div>
-          </ElCol>
-          <ElCol :span="6">
-            <div class="art-card p-4">
-              <p class="text-sm text-gray-500">平均分</p>
-              <p class="text-2xl font-bold mt-2 text-theme">{{ overview.avgScore }}</p>
-            </div>
-          </ElCol>
-          <ElCol :span="6">
-            <div class="art-card p-4">
-              <p class="text-sm text-gray-500">活跃幼儿</p>
-              <p class="text-2xl font-bold mt-2 text-success">{{ overview.activeChildren }}</p>
-            </div>
-          </ElCol>
-        </ElRow>
-
-        <ElCard shadow="never" class="mb-4">
-          <template #header>
-            <span class="font-medium">学员排行榜</span>
-          </template>
-          <ArtTable :data="rankingData" :loading="rankingLoading" size="small">
-            <ElTableColumn type="index" label="排名" width="70" />
-            <ElTableColumn prop="childName" label="姓名" width="120" />
-            <ElTableColumn prop="totalStars" label="星星数" width="100" sortable />
-            <ElTableColumn prop="avgScore" label="平均分" width="100" sortable />
-            <ElTableColumn prop="totalLessons" label="学习课时" width="120" sortable />
-            <ElTableColumn prop="totalMinutes" label="学习时长(分)" width="120" sortable />
-            <ElTableColumn prop="consecutiveDays" label="连续天数" width="100" sortable />
-            <ElTableColumn label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <ElButton size="small" type="primary" link @click="viewChildReport(row)">学习报告</ElButton>
-                <ElButton size="small" type="warning" link @click="viewDiagnosis(row)">学习诊断</ElButton>
-              </template>
-            </ElTableColumn>
-          </ArtTable>
-        </ElCard>
-      </div>
-
-      <ElEmpty v-else description="请选择班级查看学习报告" />
+    <ArtSearchBar
+      v-model="searchForm"
+      :items="searchItems"
+      @search="handleSearch"
+      @reset="handleReset"
+    />
+    <div v-if="searchParams.classDeptId" class="report-overview">
+      <ElRow :gutter="16">
+        <ElCol :span="6">
+          <div class="art-card p-4">
+            <p class="text-sm text-gray-500">班级人数</p>
+            <p class="text-2xl font-bold mt-2">{{ overview.childCount }}</p>
+          </div>
+        </ElCol>
+        <ElCol :span="6">
+          <div class="art-card p-4">
+            <p class="text-sm text-gray-500">总星星数</p>
+            <p class="text-2xl font-bold mt-2 text-warning">{{ overview.totalStars }}</p>
+          </div>
+        </ElCol>
+        <ElCol :span="6">
+          <div class="art-card p-4">
+            <p class="text-sm text-gray-500">平均分</p>
+            <p class="text-2xl font-bold mt-2 text-theme">{{ overview.avgScore }}</p>
+          </div>
+        </ElCol>
+        <ElCol :span="6">
+          <div class="art-card p-4">
+            <p class="text-sm text-gray-500">活跃幼儿</p>
+            <p class="text-2xl font-bold mt-2 text-success">{{ overview.activeChildren }}</p>
+          </div>
+        </ElCol>
+      </ElRow>
+    </div>
+    <ElCard class="art-table-card" shadow="never">
+      <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData" />
+      <ArtTable
+        :loading="loading"
+        :data="data"
+        :columns="columns"
+        :pagination="pagination"
+        @pagination:size-change="handleSizeChange"
+        @pagination:current-change="handleCurrentChange"
+      />
     </ElCard>
   </div>
 </template>
 
 <script setup lang="ts">
+  import { useRouter } from 'vue-router'
+  import { ADMIN_BASE_PATH } from '@/router/routesAlias'
+  import { useTable } from '@/hooks/core/useTable'
+  import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { fetchGetClassReport, type ChildReportItem } from '@/api/backend/education/report'
   import { fetchGetClassList } from '@/api/backend/education/class'
 
   defineOptions({ name: 'Report' })
 
-  const selectedClassDeptId = ref<number | undefined>(undefined)
-  const classList = ref<any[]>([])
-  const loading = ref(false)
-  const rankingLoading = ref(false)
-  const columnChecks = ref([])
-  const rankingData = ref<ChildReportItem[]>([])
+  const router = useRouter()
+
+  const searchForm = ref({
+    classDeptId: undefined as number | undefined
+  })
+
+  const classOptions = ref<{ label: string; value: number }[]>([])
+  const searchItems = computed(() => [
+    {
+      label: '班级',
+      key: 'classDeptId',
+      type: 'select',
+      props: {
+        placeholder: '请选择班级',
+        options: classOptions.value,
+        filterable: true,
+        clearable: true
+      }
+    }
+  ])
 
   const overview = ref({
     childCount: 0,
@@ -86,51 +86,111 @@
     activeChildren: 0
   })
 
-  const loadClassList = async () => {
-    try {
-      const res = await fetchGetClassList({ page: 1, pageSize: 100 }) as any
-      classList.value = res?.list || []
-    } catch {
-      classList.value = []
-    }
-  }
-
-  const handleClassChange = async (classDeptId: number | undefined) => {
-    if (!classDeptId) {
-      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, activeChildren: 0 }
-      rankingData.value = []
-      return
-    }
-    rankingLoading.value = true
-    try {
-      const res = await fetchGetClassReport(classDeptId) as any
-      overview.value = {
-        childCount: res?.totalChildren || 0,
-        totalStars: res?.totalStars || 0,
-        avgScore: res?.avgScore || 0,
-        activeChildren: res?.activeChildren || 0
-      }
-      rankingData.value = res?.childReports || []
-    } catch {
-      overview.value = { childCount: 0, totalStars: 0, avgScore: 0, activeChildren: 0 }
-      rankingData.value = []
-    }
-    rankingLoading.value = false
-  }
-
-  const refreshData = () => {
-    if (selectedClassDeptId.value) handleClassChange(selectedClassDeptId.value)
-  }
-
   const viewChildReport = (row: ChildReportItem) => {
-    window.open(`#/education/report/child-report?childId=${row.childId}&childName=${row.childName}&classDeptId=${selectedClassDeptId.value}`, '_self')
+    // 后台路由注册时统一加了 /admin 前缀，必须带上前缀并走 router 跳转
+    router.push({
+      path: `${ADMIN_BASE_PATH}/education/report/child-report`,
+      query: {
+        childId: row.childId,
+        childName: row.childName,
+        classDeptId: searchParams.classDeptId
+      }
+    })
   }
 
   const viewDiagnosis = (row: ChildReportItem) => {
-    window.open(`#/education/report/analysis?childId=${row.childId}&childName=${row.childName}&classDeptId=${selectedClassDeptId.value}`, '_self')
+    router.push({
+      path: `${ADMIN_BASE_PATH}/education/report/analysis`,
+      query: {
+        childId: row.childId,
+        childName: row.childName,
+        classDeptId: searchParams.classDeptId
+      }
+    })
   }
 
-  onMounted(() => {
-    loadClassList()
+  const {
+    columns,
+    columnChecks,
+    data,
+    loading,
+    pagination,
+    getData,
+    searchParams,
+    resetSearchParams,
+    handleSizeChange,
+    handleCurrentChange,
+    refreshData
+  } = useTable({
+    core: {
+      apiFn: async (params: any) => {
+        if (!params.classDeptId) return { list: [], total: 0 }
+        const res = (await fetchGetClassReport(params.classDeptId)) as any
+        overview.value = {
+          childCount: res?.totalChildren || 0,
+          totalStars: res?.totalStars || 0,
+          avgScore: res?.avgScore || 0,
+          activeChildren: res?.activeChildren || 0
+        }
+        return { list: res?.childReports || [], total: res?.childReports?.length || 0 }
+      },
+      apiParams: {
+        page: 1,
+        pageSize: 20,
+        ...searchForm.value
+      },
+      paginationKey: { current: 'page', size: 'pageSize' },
+      columnsFactory: () => [
+        { type: 'index', width: 60, label: '排名' },
+        { prop: 'childName', label: '姓名', width: 90 },
+        { prop: 'totalStars', label: '星星数', width: 100, sortable: true },
+        { prop: 'avgScore', label: '平均分', width: 100, sortable: true },
+        { prop: 'totalLessons', label: '学习课时', width: 120, sortable: true },
+        { prop: 'totalMinutes', label: '学习时长(分)', width: 130, sortable: true },
+        { prop: 'consecutiveDays', label: '连续天数', width: 130, sortable: true },
+        {
+          prop: 'operation',
+          label: '操作',
+          minWidth: 150,
+          fixed: 'right',
+          formatter: (row: ChildReportItem) =>
+            h('div', { class: 'flex items-center gap-1' }, [
+              h(ArtButtonTable, {
+                icon: 'ri:file-chart-line',
+                iconClass: 'bg-theme/12 text-theme',
+                onClick: () => viewChildReport(row)
+              }),
+              h(ArtButtonTable, {
+                icon: 'ri:line-chart-line',
+                iconClass: 'bg-warning/12 text-warning',
+                onClick: () => viewDiagnosis(row)
+              })
+            ])
+        }
+      ]
+    }
+  })
+
+  const handleSearch = () => {
+    // ArtSearchBar 的 search 事件不带参数，需从 v-model 的表单里取值
+    Object.assign(searchParams, searchForm.value)
+    getData()
+  }
+
+  const handleReset = () => {
+    searchForm.value.classDeptId = undefined
+    resetSearchParams()
+  }
+
+  onMounted(async () => {
+    try {
+      const res = (await fetchGetClassList({ page: 1, pageSize: 100 })) as any
+      classOptions.value = (res?.list || []).map((item: any) => ({
+        label: item.deptName || item.className || `班级${item.id}`,
+        value: item.deptId
+      }))
+    } catch {
+      classOptions.value = []
+    }
   })
 </script>

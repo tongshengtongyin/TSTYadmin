@@ -129,6 +129,30 @@ func (s *sChild) Detail(ctx context.Context, id uint64) (*adminin.ChildListItem,
 }
 
 func (s *sChild) Save(ctx context.Context, in *adminin.ChildSaveInp) (uint64, error) {
+	// 严格校验：新增时学校、班级、编号必填，防止脏数据入库
+	if in.Id == 0 {
+		if in.SchoolDeptId <= 0 {
+			err := gerror.NewCode(consts.CodeInvalidParam, "所属学校必填")
+			g.Log().Errorf(ctx, "保存幼儿[%s]校验失败: %v", in.FullName, err)
+			return 0, err
+		}
+		if in.ClassDeptId <= 0 {
+			err := gerror.NewCode(consts.CodeInvalidParam, "所属班级必填")
+			g.Log().Errorf(ctx, "保存幼儿[%s]校验失败: %v", in.FullName, err)
+			return 0, err
+		}
+		if in.ChildNo == "" {
+			err := gerror.NewCode(consts.CodeInvalidParam, "幼儿编号必填")
+			g.Log().Errorf(ctx, "保存幼儿[%s]校验失败: %v", in.FullName, err)
+			return 0, err
+		}
+		if in.FullName == "" {
+			err := gerror.NewCode(consts.CodeInvalidParam, "姓名必填")
+			g.Log().Error(ctx, "保存幼儿校验失败: ", err)
+			return 0, err
+		}
+	}
+
 	if in.ClassDeptId > 0 {
 		var dept *entity.AdminDept
 		if err := dao.AdminDept.Ctx(ctx).Where("id", in.ClassDeptId).Scan(&dept); err != nil {

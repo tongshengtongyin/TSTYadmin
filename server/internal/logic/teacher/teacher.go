@@ -112,6 +112,20 @@ func (s *sTeacher) Detail(ctx context.Context, id uint64) (*adminin.TeacherListI
 }
 
 func (s *sTeacher) Save(ctx context.Context, in *adminin.TeacherSaveInp) (uint64, error) {
+	// 严格校验：新增时学校、姓名必填，防止脏数据入库
+	if in.Id == 0 {
+		if in.SchoolDeptId <= 0 {
+			err := gerror.NewCode(consts.CodeInvalidParam, "所属学校必填")
+			g.Log().Errorf(ctx, "保存教师[%s]校验失败: %v", in.FullName, err)
+			return 0, err
+		}
+		if in.FullName == "" {
+			err := gerror.NewCode(consts.CodeInvalidParam, "姓名必填")
+			g.Log().Error(ctx, "保存教师校验失败: ", err)
+			return 0, err
+		}
+	}
+
 	if in.SchoolDeptId > 0 {
 		var dept *entity.AdminDept
 		if err := dao.AdminDept.Ctx(ctx).Where("id", in.SchoolDeptId).Scan(&dept); err != nil {

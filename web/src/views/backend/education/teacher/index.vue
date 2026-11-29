@@ -31,7 +31,12 @@
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { useAuth } from '@/hooks/core/useAuth'
-  import { fetchGetTeacherList, fetchSaveTeacher, fetchDeleteTeacher, type TeacherListItem } from '@/api/backend/education/teacher'
+  import {
+    fetchGetTeacherList,
+    fetchSaveTeacher,
+    fetchDeleteTeacher,
+    type TeacherListItem
+  } from '@/api/backend/education/teacher'
   import TeacherSearch from './modules/teacher-search.vue'
   import TeacherDialog from './modules/teacher-dialog.vue'
   import { ElTag, ElMessageBox, ElImage } from 'element-plus'
@@ -79,13 +84,27 @@
           prop: 'avatarUrl',
           label: '头像',
           width: 70,
-          formatter: (row: TeacherListItem) =>
-            h(ElImage, {
-              class: 'size-8 rounded-full',
-              src: row.avatarUrl,
-              previewSrcList: row.avatarUrl ? [row.avatarUrl] : [],
-              previewTeleported: true
-            })
+          formatter: (row: TeacherListItem) => {
+            if (row.avatarUrl) {
+              return h(ElImage, {
+                class: 'size-8 rounded-full',
+                src: row.avatarUrl,
+                previewSrcList: [row.avatarUrl],
+                previewTeleported: true
+              })
+            }
+            // 无头像：用"名"生成文字头像（姓除外，两字取末字，三字及以上取末两字）
+            const name = row.fullName || ''
+            const given = name.length > 2 ? name.slice(-2) : name.slice(1)
+            return h(
+              'div',
+              {
+                class:
+                  'size-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs select-none'
+              },
+              () => given || '?'
+            )
+          }
         },
         { prop: 'fullName', label: '姓名', width: 100 },
         { prop: 'teacherNo', label: '教师编号', width: 120 },
@@ -113,10 +132,18 @@
           width: 150,
           fixed: 'right',
           formatter: (row: TeacherListItem) =>
-            h('div', { class: 'flex items-center gap-1' }, [
-              hasAuth('edit') ? h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }) : null,
-              hasAuth('delete') ? h(ArtButtonTable, { type: 'delete', onClick: () => deleteTeacher(row) }) : null
-            ].filter(Boolean))
+            h(
+              'div',
+              { class: 'flex items-center gap-1' },
+              [
+                hasAuth('edit')
+                  ? h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) })
+                  : null,
+                hasAuth('delete')
+                  ? h(ArtButtonTable, { type: 'delete', onClick: () => deleteTeacher(row) })
+                  : null
+              ].filter(Boolean)
+            )
         }
       ]
     }
@@ -130,7 +157,9 @@
   const showDialog = (type: DialogType, row?: TeacherListItem) => {
     dialogType.value = type
     currentData.value = row || {}
-    nextTick(() => { dialogVisible.value = true })
+    nextTick(() => {
+      dialogVisible.value = true
+    })
   }
 
   const deleteTeacher = async (row: TeacherListItem) => {

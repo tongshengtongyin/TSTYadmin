@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 
 	"xygo/internal/consts"
 	"xygo/internal/dao"
@@ -116,6 +117,20 @@ func (s *sClass) Detail(ctx context.Context, id uint64) (*adminin.ClassListItem,
 }
 
 func (s *sClass) Save(ctx context.Context, in *adminin.ClassSaveInp) (uint64, error) {
+	// 严格校验：新增时学校、年级必填，防止脏数据入库
+	if in.Id == 0 {
+		if in.SchoolDeptId <= 0 {
+			err := gerror.NewCode(consts.CodeInvalidParam, "所属学校必填")
+			g.Log().Errorf(ctx, "保存班级[部门:%d]校验失败: %v", in.DeptId, err)
+			return 0, err
+		}
+		if in.GradeDeptId <= 0 {
+			err := gerror.NewCode(consts.CodeInvalidParam, "所属年级必填")
+			g.Log().Errorf(ctx, "保存班级[部门:%d]校验失败: %v", in.DeptId, err)
+			return 0, err
+		}
+	}
+
 	var dept *entity.AdminDept
 	if err := dao.AdminDept.Ctx(ctx).Where("id", in.DeptId).Scan(&dept); err != nil {
 		return 0, err
