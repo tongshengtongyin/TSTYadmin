@@ -34,25 +34,41 @@
   ]
 
   const deptTree = ref<any[]>([])
-  const schoolTree = ref<any[]>([])
-  const gradeTree = ref<any[]>([])
 
-  function filterDeptTree(nodes: any[], maxDeptType: number): any[] {
-    return nodes
-      .filter((node) => (node.deptType ?? 0) <= maxDeptType)
-      .map((node) => ({
-        ...node,
-        children: node.children ? filterDeptTree(node.children, maxDeptType) : []
-      }))
-      .filter((node) => (node.deptType ?? 0) <= maxDeptType)
+  interface DeptOption {
+    label: string
+    value: number
+  }
+  const schoolOptions = ref<DeptOption[]>([])
+  const gradeOptions = ref<DeptOption[]>([])
+
+  // 深度优先遍历部门树，为每个目标层级节点生成"全路径"候选
+  function buildOptions(
+    nodes: any[],
+    deptType: number,
+    path: string[],
+    out: DeptOption[]
+  ): DeptOption[] {
+    for (const node of nodes || []) {
+      const currentPath = [...path, node.name]
+      if (node.deptType === deptType) {
+        out.push({ label: currentPath.join(' / '), value: node.id })
+      }
+      if (node.children?.length) {
+        buildOptions(node.children, deptType, currentPath, out)
+      }
+    }
+    return out
   }
 
   const loadDeptTree = async () => {
     try {
       deptTree.value = await fetchGetDeptList({})
-      schoolTree.value = filterDeptTree(deptTree.value, 6)
-      gradeTree.value = filterDeptTree(deptTree.value, 7)
-    } catch { /* ignore */ }
+      schoolOptions.value = buildOptions(deptTree.value, 6, [], [])
+      gradeOptions.value = buildOptions(deptTree.value, 7, [], [])
+    } catch {
+      /* ignore */
+    }
   }
 
   onMounted(() => {
@@ -63,29 +79,23 @@
     {
       label: '学校',
       key: 'schoolDeptId',
-      type: 'treeselect',
+      type: 'select',
       props: {
-        data: schoolTree.value,
-        props: { label: 'name', value: 'id', children: 'children' },
-        placeholder: '请选择学校',
-        clearable: true,
-        checkStrictly: true,
-        renderAfterExpand: false,
-        style: 'width: 100%'
+        placeholder: '输入关键字筛选学校',
+        options: schoolOptions.value,
+        filterable: true,
+        clearable: true
       }
     },
     {
       label: '年级',
       key: 'gradeDeptId',
-      type: 'treeselect',
+      type: 'select',
       props: {
-        data: gradeTree.value,
-        props: { label: 'name', value: 'id', children: 'children' },
-        placeholder: '请选择年级',
-        clearable: true,
-        checkStrictly: true,
-        renderAfterExpand: false,
-        style: 'width: 100%'
+        placeholder: '输入关键字筛选年级',
+        options: gradeOptions.value,
+        filterable: true,
+        clearable: true
       }
     },
     {

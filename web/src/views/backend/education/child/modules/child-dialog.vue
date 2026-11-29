@@ -38,7 +38,13 @@
       <ElRow :gutter="16">
         <ElCol :span="12">
           <ElFormItem label="出生日期" prop="birthDate">
-            <ElDatePicker v-model="formData.birthDate" type="date" placeholder="请选择出生日期" value-format="YYYY-MM-DD" class="!w-full" />
+            <ElDatePicker
+              v-model="formData.birthDate"
+              type="date"
+              placeholder="请选择出生日期"
+              value-format="YYYY-MM-DD"
+              class="!w-full"
+            />
           </ElFormItem>
         </ElCol>
         <ElCol :span="12">
@@ -48,27 +54,17 @@
         </ElCol>
       </ElRow>
       <ElFormItem label="所属学校" prop="schoolDeptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="formData.schoolDeptId"
-          :data="deptTree"
-          :props="{ label: 'name', value: 'id', children: 'children' }"
-          placeholder="请选择所属学校"
-          clearable
-          check-strictly
-          :render-after-expand="false"
-          class="!w-full"
+          :dept-type="6"
+          placeholder="输入关键字筛选学校"
         />
       </ElFormItem>
       <ElFormItem label="所属班级" prop="classDeptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="formData.classDeptId"
-          :data="deptTree"
-          :props="{ label: 'name', value: 'id', children: 'children' }"
-          placeholder="请选择所属班级"
-          clearable
-          check-strictly
-          :render-after-expand="false"
-          class="!w-full"
+          :dept-type="8"
+          placeholder="输入关键字筛选班级"
         />
       </ElFormItem>
       <ElFormItem label="头像" prop="avatarUrl">
@@ -89,8 +85,8 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchGetDeptList } from '@/api/backend/system/dept'
   import { fetchGetChildDetail } from '@/api/backend/education/child'
+  import DeptSelect from '../../components/dept-select.vue'
 
   interface Props {
     visible: boolean
@@ -112,7 +108,6 @@
 
   const formRef = ref<FormInstance>()
   const submitting = ref(false)
-  const deptTree = ref<any[]>([])
 
   const formData = reactive({
     id: 0,
@@ -134,14 +129,10 @@
     classDeptId: [{ required: true, message: '请选择所属班级', trigger: 'change' }]
   }))
 
-  const loadOptions = async () => {
-    try { deptTree.value = await fetchGetDeptList({}) } catch { /* ignore */ }
-  }
-
   const initFormData = async () => {
     if (props.type === 'edit' && props.data?.id) {
       try {
-        const detail = await fetchGetChildDetail(props.data.id) as any
+        const detail = (await fetchGetChildDetail(props.data.id)) as any
         if (detail) {
           formData.id = detail.id || 0
           formData.schoolDeptId = detail.schoolDeptId || undefined
@@ -156,7 +147,9 @@
           formData.status = detail.status ?? 1
           return
         }
-      } catch { /* fallback */ }
+      } catch {
+        /* fallback */
+      }
     } else {
       formData.id = 0
       formData.schoolDeptId = undefined
@@ -176,7 +169,6 @@
     () => [props.visible, props.type, props.data],
     ([visible]) => {
       if (visible) {
-        loadOptions()
         initFormData()
         nextTick(() => formRef.value?.clearValidate())
       }

@@ -8,15 +8,10 @@
   >
     <ElForm ref="formRef" :model="formData" :rules="computedRules" label-width="100px">
       <ElFormItem label="所属学校" prop="schoolDeptId">
-        <ElTreeSelect
+        <DeptSelect
           v-model="formData.schoolDeptId"
-          :data="deptTree"
-          :props="{ label: 'name', value: 'id', children: 'children' }"
-          placeholder="请选择所属学校"
-          clearable
-          check-strictly
-          :render-after-expand="false"
-          class="!w-full"
+          :dept-type="6"
+          placeholder="输入关键字筛选学校"
         />
       </ElFormItem>
       <ElRow :gutter="16">
@@ -61,8 +56,8 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchGetDeptList } from '@/api/backend/system/dept'
   import { fetchGetTeacherDetail } from '@/api/backend/education/teacher'
+  import DeptSelect from '../../components/dept-select.vue'
 
   interface Props {
     visible: boolean
@@ -84,7 +79,6 @@
 
   const formRef = ref<FormInstance>()
   const submitting = ref(false)
-  const deptTree = ref<any[]>([])
 
   const formData = reactive({
     id: 0,
@@ -104,14 +98,10 @@
     email: [{ type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }]
   }))
 
-  const loadOptions = async () => {
-    try { deptTree.value = await fetchGetDeptList({}) } catch { /* ignore */ }
-  }
-
   const initFormData = async () => {
     if (props.type === 'edit' && props.data?.id) {
       try {
-        const detail = await fetchGetTeacherDetail(props.data.id) as any
+        const detail = (await fetchGetTeacherDetail(props.data.id)) as any
         if (detail) {
           formData.id = detail.id || 0
           formData.schoolDeptId = detail.schoolDeptId || undefined
@@ -123,7 +113,9 @@
           formData.status = detail.status ?? 1
           return
         }
-      } catch { /* fallback */ }
+      } catch {
+        /* fallback */
+      }
     } else {
       formData.id = 0
       formData.schoolDeptId = undefined
@@ -140,7 +132,6 @@
     () => [props.visible, props.type, props.data],
     ([visible]) => {
       if (visible) {
-        loadOptions()
         initFormData()
         nextTick(() => formRef.value?.clearValidate())
       }
