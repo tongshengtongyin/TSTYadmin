@@ -30,7 +30,9 @@
             >
               批量删除
             </ElButton>
-            <ElButton v-auth="'clear'" type="warning" @click="handleClear" v-ripple>清空日志</ElButton>
+            <ElButton v-auth="'clear'" type="warning" @click="handleClear" v-ripple
+              >清空日志</ElButton
+            >
           </ElSpace>
         </template>
       </ArtTableHeader>
@@ -38,7 +40,6 @@
       <!-- 表格 -->
       <ArtTable
         ref="tableRef"
-        rowKey="id"
         :loading="loading"
         :data="data"
         :columns="columns"
@@ -54,7 +55,6 @@
 
 <script setup lang="ts">
   import { useTable } from '@/hooks/core/useTable'
-  import { useAuth } from '@/hooks/core/useAuth'
   import {
     getLoginLogList,
     deleteLoginLog,
@@ -65,7 +65,6 @@
   import { ElTag, ElMessageBox } from 'element-plus'
 
   defineOptions({ name: 'LoginLog' })
-  const { hasAuth } = useAuth()
 
   const searchForm = ref({
     username: undefined,
@@ -144,10 +143,14 @@
           width: 80,
           align: 'center',
           formatter: (row: LoginLogItem) => {
-            return h(ElTag, {
-              type: row.status === 1 ? 'success' : 'danger',
-              size: 'small'
-            }, () => row.status === 1 ? '成功' : '失败')
+            return h(
+              ElTag,
+              {
+                type: row.status === 1 ? 'success' : 'danger',
+                size: 'small'
+              },
+              () => (row.status === 1 ? '成功' : '失败')
+            )
           }
         },
         {
@@ -172,7 +175,7 @@
   }
 
   const handleSelectionChange = (rows: LoginLogItem[]) => {
-    selectedIds.value = rows.map(r => r.id)
+    selectedIds.value = rows.map((r) => r.id)
   }
 
   const handleBatchDelete = () => {

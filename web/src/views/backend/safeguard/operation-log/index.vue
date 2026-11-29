@@ -30,7 +30,9 @@
             >
               批量删除
             </ElButton>
-            <ElButton v-auth="'clear'" type="warning" @click="handleClear" v-ripple>清空日志</ElButton>
+            <ElButton v-auth="'clear'" type="warning" @click="handleClear" v-ripple
+              >清空日志</ElButton
+            >
           </ElSpace>
         </template>
       </ArtTableHeader>
@@ -38,7 +40,6 @@
       <!-- 表格 -->
       <ArtTable
         ref="tableRef"
-        rowKey="id"
         :loading="loading"
         :data="data"
         :columns="columns"
@@ -51,10 +52,7 @@
     </ElCard>
 
     <!-- 详情抽屉 -->
-    <LogDetailDrawer
-      v-model="detailVisible"
-      :log-id="currentLogId"
-    />
+    <LogDetailDrawer v-model="detailVisible" :log-id="currentLogId" />
   </div>
 </template>
 
@@ -152,10 +150,14 @@
               PUT: 'warning',
               DELETE: 'danger'
             }
-            return h(ElTag, {
-              type: (typeMap[row.method] || 'info') as any,
-              size: 'small'
-            }, () => row.method)
+            return h(
+              ElTag,
+              {
+                type: (typeMap[row.method] || 'info') as any,
+                size: 'small'
+              },
+              () => row.method
+            )
           }
         },
         {
@@ -175,10 +177,14 @@
           width: 80,
           align: 'center',
           formatter: (row: OperationLogItem) => {
-            return h(ElTag, {
-              type: row.status === 1 ? 'success' : 'danger',
-              size: 'small'
-            }, () => row.status === 1 ? '成功' : '失败')
+            return h(
+              ElTag,
+              {
+                type: row.status === 1 ? 'success' : 'danger',
+                size: 'small'
+              },
+              () => (row.status === 1 ? '成功' : '失败')
+            )
           }
         },
         {
@@ -218,12 +224,14 @@
             ]
             const filteredMenuList = menuList.filter((m: any) => hasAuth(m.key))
 
-            return filteredMenuList.length ? h('div', [
-              h(ArtButtonMore, {
-                list: filteredMenuList,
-                onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)
-              })
-            ]) : null
+            return filteredMenuList.length
+              ? h('div', [
+                  h(ArtButtonMore, {
+                    list: filteredMenuList,
+                    onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)
+                  })
+                ])
+              : null
           }
         }
       ]
@@ -236,7 +244,7 @@
   }
 
   const handleSelectionChange = (rows: OperationLogItem[]) => {
-    selectedIds.value = rows.map(r => r.id)
+    selectedIds.value = rows.map((r) => r.id)
   }
 
   const buttonMoreClick = (item: ButtonMoreItem, row: OperationLogItem) => {

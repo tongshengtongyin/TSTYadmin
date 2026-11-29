@@ -38,8 +38,6 @@
         :columns="columns"
         :pagination="pagination"
         :stripe="false"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-        :default-expand-all="true"
         @pagination:size-change="handleSizeChange"
         @pagination:current-change="handleCurrentChange"
       >
@@ -107,7 +105,7 @@
   })
 
   const showSearchBar = ref(false)
-  const isExpanded = ref(true)  // ✅ 默认展开，所以初始状态也是true
+  const isExpanded = ref(true) // ✅ 默认展开，所以初始状态也是true
   const tableRef = ref()
 
   const dialogVisible = ref(false)
@@ -167,9 +165,13 @@
           width: 100,
           align: 'center',
           formatter: (row: RoleListItem) => {
-            return h(ElTag, {
-              type: row.status === 1 ? 'success' : 'danger'
-            }, () => row.status === 1 ? '启用' : '禁用')
+            return h(
+              ElTag,
+              {
+                type: row.status === 1 ? 'success' : 'danger'
+              },
+              () => (row.status === 1 ? '启用' : '禁用')
+            )
           }
         },
         {
@@ -188,7 +190,7 @@
           formatter: (row: RoleListItem) => {
             const isSuperAdmin = row.key === 'super_admin'
             const menuList: any[] = []
-            
+
             // 非超管才显示权限配置按钮
             if (!isSuperAdmin) {
               menuList.push(
@@ -209,14 +211,14 @@
                 }
               )
             }
-            
+
             // 编辑按钮（所有角色都有）
             menuList.push({
               key: 'edit',
               label: '编辑角色',
               icon: 'ri:edit-2-line'
             })
-            
+
             // 删除按钮（超管不允许删除）
             if (!isSuperAdmin) {
               menuList.push({
@@ -226,19 +228,27 @@
                 color: '#f56c6c'
               })
             }
-            
+
             const filteredMenuList = menuList.filter((m: any) => hasAuth(m.key))
-            return h('div', { class: 'flex items-center justify-end' }, [
-              hasAuth('add') ? h(ArtButtonTable, {
-                type: 'add',
-                title: '添加子角色',
-                onClick: () => showAddChildRole(row)
-              }) : null,
-              filteredMenuList.length ? h(ArtButtonMore, {
-                list: filteredMenuList,
-                onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)
-              }) : null,
-            ].filter(Boolean))
+            return h(
+              'div',
+              { class: 'flex items-center justify-end' },
+              [
+                hasAuth('add')
+                  ? h(ArtButtonTable, {
+                      type: 'add',
+                      title: '添加子角色',
+                      onClick: () => showAddChildRole(row)
+                    })
+                  : null,
+                filteredMenuList.length
+                  ? h(ArtButtonMore, {
+                      list: filteredMenuList,
+                      onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)
+                    })
+                  : null
+              ].filter(Boolean)
+            )
           }
         }
       ]
@@ -317,7 +327,9 @@
       await fetchDeleteRole(row.id)
       ElMessage.success('删除成功')
       refreshData()
-    } catch { /* 取消 */ }
+    } catch {
+      /* 取消 */
+    }
   }
 
   /**

@@ -5,7 +5,12 @@
     <ElCard shadow="never" class="mb-4">
       <ElForm :model="searchForm" inline>
         <ElFormItem label="分组">
-          <ElSelect v-model="searchForm.groupId" clearable placeholder="全部分组" style="width: 160px">
+          <ElSelect
+            v-model="searchForm.groupId"
+            clearable
+            placeholder="全部分组"
+            style="width: 160px"
+          >
             <ElOption v-for="g in groupOptions" :key="g.id" :label="g.name" :value="g.id" />
           </ElSelect>
         </ElFormItem>
@@ -16,7 +21,12 @@
           </ElSelect>
         </ElFormItem>
         <ElFormItem label="任务标识">
-          <ElInput v-model="searchForm.name" placeholder="模糊搜索" clearable style="width: 180px" />
+          <ElInput
+            v-model="searchForm.name"
+            placeholder="模糊搜索"
+            clearable
+            style="width: 180px"
+          />
         </ElFormItem>
         <ElFormItem>
           <ElButton type="primary" @click="loadList">搜索</ElButton>
@@ -37,7 +47,7 @@
       </div>
 
       <!-- 任务列表 -->
-      <ElTable :data="tableData" v-loading="loading" border stripe row-key="id">
+      <ElTable :data="tableData" v-loading="loading" border stripe>
         <ElTableColumn prop="id" label="ID" width="70" align="center" />
         <ElTableColumn prop="title" label="任务标题" min-width="140" show-overflow-tooltip />
         <ElTableColumn prop="name" label="任务标识" min-width="120">
@@ -53,7 +63,9 @@
         </ElTableColumn>
         <ElTableColumn prop="policy" label="策略" width="90" align="center">
           <template #default="{ row }">
-            <ElTag :type="policyTagType(row.policy)" size="small">{{ policyLabel(row.policy) }}</ElTag>
+            <ElTag :type="policyTagType(row.policy)" size="small">{{
+              policyLabel(row.policy)
+            }}</ElTag>
           </template>
         </ElTableColumn>
         <ElTableColumn prop="status" label="状态" width="80" align="center">
@@ -70,10 +82,32 @@
         <ElTableColumn label="操作" width="200" align="right" fixed="right">
           <template #default="{ row }">
             <div class="flex flex-nowrap items-center justify-end">
-              <ArtButtonTable v-if="hasAuth('exec')" icon="ri:play-line" icon-color="#67c23a" button-bg-color="rgba(103,194,58,0.12)" title="立即执行" @click="handleExec(row)" />
-              <ArtButtonTable v-if="hasAuth('view')" type="view" title="执行日志" @click="handleViewLog(row)" />
-              <ArtButtonTable v-if="hasAuth('edit')" type="edit" title="编辑" @click="handleEdit(row)" />
-              <ArtButtonTable v-if="hasAuth('delete')" type="delete" title="删除" @click="handleDelete(row)" />
+              <ArtButtonTable
+                v-if="hasAuth('exec')"
+                icon="ri:play-line"
+                icon-color="#67c23a"
+                button-bg-color="rgba(103,194,58,0.12)"
+                title="立即执行"
+                @click="handleExec(row)"
+              />
+              <ArtButtonTable
+                v-if="hasAuth('view')"
+                type="view"
+                title="执行日志"
+                @click="handleViewLog(row)"
+              />
+              <ArtButtonTable
+                v-if="hasAuth('edit')"
+                type="edit"
+                title="编辑"
+                @click="handleEdit(row)"
+              />
+              <ArtButtonTable
+                v-if="hasAuth('delete')"
+                type="delete"
+                title="删除"
+                @click="handleDelete(row)"
+              />
             </div>
           </template>
         </ElTableColumn>
@@ -104,7 +138,11 @@
     <CronGroupDialog v-model:visible="showGroupDialog" @change="loadGroupOptions" />
 
     <!-- 执行日志弹窗 -->
-    <CronLogDialog v-model:visible="showLogDialog" :cron-id="logCronId" :cron-title="logCronTitle" />
+    <CronLogDialog
+      v-model:visible="showLogDialog"
+      :cron-id="logCronId"
+      :cron-title="logCronTitle"
+    />
   </div>
 </template>
 
@@ -132,7 +170,11 @@
   const tableData = ref<CronItem[]>([])
   const groupOptions = ref<{ id: number; name: string }[]>([])
 
-  const searchForm = reactive({ groupId: undefined as number | undefined, status: undefined as number | undefined, name: '' })
+  const searchForm = reactive({
+    groupId: undefined as number | undefined,
+    status: undefined as number | undefined,
+    name: ''
+  })
   const pagination = reactive({ page: 1, pageSize: 20, total: 0 })
 
   const showEditDialog = ref(false)
@@ -142,29 +184,35 @@
   const logCronId = ref(0)
   const logCronTitle = ref('')
 
-  const policyLabel = (p: number) => ({ 1: '并行', 2: '单例', 3: '单次', 4: '固定次数' }[p] || '未知')
-  const policyTagType = (p: number) => ({ 1: '', 2: 'warning', 3: 'info', 4: 'success' }[p] || 'info') as any
+  const policyLabel = (p: number) =>
+    ({ 1: '并行', 2: '单例', 3: '单次', 4: '固定次数' })[p] || '未知'
+  const policyTagType = (p: number) =>
+    (({ 1: '', 2: 'warning', 3: 'info', 4: 'success' })[p] || 'info') as any
 
   const loadList = async () => {
     loading.value = true
     try {
-      const res = await fetchCronList({
+      const res = (await fetchCronList({
         ...searchForm,
         page: pagination.page,
         pageSize: pagination.pageSize
-      }) as any
+      })) as any
       tableData.value = res?.list || []
       pagination.total = res?.total || 0
-    } catch { /* ignore */ } finally {
+    } catch {
+      /* ignore */
+    } finally {
       loading.value = false
     }
   }
 
   const loadGroupOptions = async () => {
     try {
-      const res = await fetchCronGroupSelect() as any
+      const res = (await fetchCronGroupSelect()) as any
       groupOptions.value = res?.list || []
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   const resetSearch = () => {
@@ -186,7 +234,9 @@
   }
 
   const handleDelete = async (row: CronItem) => {
-    await ElMessageBox.confirm(`确定要删除任务「${row.title}」吗？`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(`确定要删除任务「${row.title}」吗？`, '删除确认', {
+      type: 'warning'
+    })
     await fetchCronDelete(row.id)
     ElMessage.success('删除成功')
     loadList()
@@ -202,7 +252,7 @@
   const handleExec = async (row: CronItem) => {
     await ElMessageBox.confirm(`确定要立即执行「${row.title}」吗？`, '手动执行', { type: 'info' })
     try {
-      const res = await fetchCronOnlineExec(row.id) as any
+      const res = (await fetchCronOnlineExec(row.id)) as any
       ElMessage.success(`执行完成：${res?.output || '无输出'}`)
     } catch (e: any) {
       ElMessage.error(`执行失败：${e?.message || '未知错误'}`)
